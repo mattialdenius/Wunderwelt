@@ -325,7 +325,7 @@ Object.assign(World, {
   },
 
   /* ---- Auftragszettel unter dem Einhorn-Knopf ---- */
-  questHud() { const H = this.hud(); return this.activeQuests().slice(0, 3).map((id, k) => ({ id, x: 16, y: H.hint.y + H.hint.r + 12 + k * 64, w: 176, h: 56 })); },
+  questHud() { const H = this.hud(), GP = this.goalNow() ? this.goalPill() : null, dy = GP && GP.low ? 66 : 0; return this.activeQuests().slice(0, 3).map((id, k) => ({ id, x: 16, y: H.hint.y + H.hint.r + 12 + dy + k * 64, w: 176, h: 56 })); },
   drawQuestHud(c, t) {
     for (const q of this.questHud()) {
       const def = QUESTS[q.id], st = this.qs(q.id), ready = this.questReady(q.id), S = Save.data;
@@ -429,7 +429,11 @@ Object.assign(World, {
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   },
   goalNow() { const s = Save.data.story; return CHAPTERS.find(ch => s < ch.until) || null; },
-  goalPill() { const h = this.hud(), G = this.goalNow(); if (!G) return null; const n = G.ids.length; return { x: h.hint.x + h.hint.r + 14, y: h.hint.y - 27, w: 66 + Math.max(n, 1) * 34 + 74, h: 54 }; },
+  goalPill() {   // goldene Ziel-Leiste neben dem Einhorn-Knopf; ist oben zu wenig Platz, rutscht sie unter den Knopf
+    const h = this.hud(), G = this.goalNow(); if (!G) return null; const w = 66 + Math.max(G.ids.length, 1) * 34 + 74, x = h.hint.x + h.hint.r + 14, n = npcOrder().length;
+    const gap = (h.pack.x - h.pack.r - 30 - (x + w + 24)) / Math.max(1, n - 1);
+    return gap >= 30 ? { x, y: h.hint.y - 27, w, h: 54 } : { x: 16, y: h.hint.y + h.hint.r + 12, w, h: 54, low: true };
+  },
   goalTarget() {   // nächste fehlende Hauptaufgabe (für das Antippen der goldenen Leiste)
     const st = this.storyStep(); if (st) return null;
     const G = this.goalNow(); if (!G) return null;

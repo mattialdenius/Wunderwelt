@@ -2,7 +2,8 @@
 /* ============ 6. MINISPIELE ============
    Neues Minispiel: Objekt mit enter/update/draw/down anlegen, am Ende finishMini('id') aufrufen
    und in MINIGAMES eintragen. */
-function miniExit() { const r = Math.max(View.btn / 2 - 6, 44); return { x: 14 + r, y: 14 + r, r }; }
+// Zurück-Knopf: mindestens ~70 px auf kleinen Handys
+function miniExit() { const r = Math.max(View.btn / 2 - 6, 53); return { x: 14 + r, y: 14 + r, r }; }
 function drawMiniExit(c) { const e = miniExit(); drawRoundBtn(c, e.x, e.y, e.r, { color: '#ffb199', icon: 'home', iconScale: 0.9 }); }
 // Jedes Minispiel hat drei Stufen. Wer eine Stufe schafft, lässt seinen Kristall wachsen (Stufe 3 = golden).
 const miniLevel = id => Math.min(Save.data.level[id] || 0, 2);

@@ -7,7 +7,7 @@ const StartScene = {
   btn() { return { x: VW / 2, y: VH * 0.6, r: Math.max(View.btn * 0.8, 86) }; },
   gear() { return { x: VW - 46, y: VH - 46, r: 28 }; },
   charBtn() { const r = Math.max(View.btn / 2, 52); return { x: 16 + r, y: 16 + r, r }; },
-  storyBtn() { const r = Math.max(View.btn / 2 - 4, 46), cb = this.charBtn(); return { x: cb.x, y: cb.y + cb.r + 18 + r, r }; },
+  storyBtn() { const r = Math.max(View.btn / 2 - 4, 53), cb = this.charBtn(); return { x: cb.x, y: cb.y + cb.r + 18 + r, r }; },
   tPos() { return { x: VW * 0.5 - 380 < 60 ? 70 : VW * 0.5 - 380, y: VH - 40 }; },
   // Eltern-Bereich: 0 = Kristalle neu sammeln, 1 = alles neu, 2 = Lesen & Rechnen an/aus, 3 = zurück
   panelBtns() {
@@ -115,8 +115,8 @@ const CharScene = {
   count(cat) { return { gender: 2, style: STYLE_ORDER.length, hair: 8, skin: 6, cloth: 8 }[cat]; },
   layout() {
     const px = clamp(VW * 0.19, 120, 250), catX = px * 2 + 30, gx0 = catX + 70, gx1 = VW - 24, cols = 4, cell = (gx1 - gx0) / cols;
-    const cr = clamp(VH / 13, 34, 44), r = clamp(cell * 0.4, 30, 56);
-    return { prev: { x: px, y: VH - 50 }, nameBox: { x: px, y: 60, w: clamp(px * 1.7, 200, 340), h: 64 }, cats: CHAR_CATS.map((_, i) => ({ x: catX, y: 70 + i * (VH - 140) / 4, r: cr })),
+    const cr = 52, r = clamp(cell * 0.4, 30, 56);   // Kategorie-Knöpfe mindestens ~70 px
+    return { prev: { x: px, y: VH - 50 }, nameBox: { x: px, y: 60, w: clamp(px * 1.7, 200, 340), h: 64 }, cats: CHAR_CATS.map((_, i) => ({ x: catX, y: 58 + i * (VH - 116) / 4, r: cr })),
       opt: k => ({ x: gx0 + cell * (k % cols + 0.5), y: 128 + Math.floor(k / cols) * 132, r: Math.min(r, 54) }), ok: { x: VW - 24 - Math.max(View.btn / 2, 54), y: VH - 24 - Math.max(View.btn / 2, 54), r: Math.max(View.btn / 2, 54) } };
   },
   update(dt) {

@@ -10,9 +10,12 @@ function drawRotateHint(c) {
   tri(c, 91, -62, 104, -38, 78, -44); fs(c, '#7a5cc9', '#7a5cc9', 4);
 }
 let lastFrame = 0;
+const perf = { t: 0, n: 0 };
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000)); lastFrame = now;
+  const raw = (now - lastFrame) / 1000, dt = Math.min(0.05, Math.max(0, raw)); lastFrame = now;
+  // Langsames Gerät? Über 3 s gemittelt unter ~35 Bildern pro Sekunde: mit etwas geringerer Schärfe zeichnen (2,5 → 1,75 → 1,25)
+  if (raw > 0 && raw < 0.5 && !document.hidden) { perf.t += raw; perf.n++; if (perf.t > 3) { if (perf.n / perf.t < 35 && View.maxDpr > 1.3 && (window.devicePixelRatio || 1) > 1.3) { View.maxDpr = View.maxDpr > 2 ? 1.75 : 1.25; View.resize(); } perf.t = 0; perf.n = 0; } }
   try {
     if (View.portrait) { Game.time += dt; drawRotateHint(ctx); return; }
     Game.update(dt);
@@ -35,7 +38,7 @@ function boot() {
   window.addEventListener('resize', () => View.resize());
   window.addEventListener('orientationchange', () => setTimeout(() => View.resize(), 200));
   // Spielstand sichern, sobald der Tab verlassen, gewechselt oder geschlossen wird (alles bleibt auf dem Gerät)
-  const saveNow = () => { if (Game.scene === World && World.T) Save.data.pos = { x: Math.round(World.T.x), y: Math.round(World.T.y) }; Save.store(); };
+  const saveNow = () => { if (Game.scene === World && World.T && !World.ev && World.free(World.T.x, World.T.y)) Save.data.pos = { x: Math.round(World.T.x), y: Math.round(World.T.y) }; Save.store(); };   // nicht mitten im Flug oder an unbegehbarer Stelle speichern
   document.addEventListener('visibilitychange', () => { if (document.hidden) { Voice.stop(); saveNow(); } lastFrame = performance.now(); });
   window.addEventListener('pagehide', saveNow);
   window.addEventListener('beforeunload', saveNow);

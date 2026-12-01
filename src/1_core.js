@@ -306,10 +306,10 @@ let VW = 960;
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const View = {
-  scale: 1, dpr: 1, ox: 0, oy: 0, portrait: false, btn: 100,
+  scale: 1, dpr: 1, ox: 0, oy: 0, portrait: false, btn: 100, maxDpr: 2.5,   // maxDpr sinkt automatisch auf langsamen Handys
   resize() {
     const w = window.innerWidth || 960, h = window.innerHeight || 540;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.maxDpr);
     canvas.width = Math.round(w * this.dpr); canvas.height = Math.round(h * this.dpr);
     canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
     this.portrait = h > w * 1.05;

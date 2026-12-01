@@ -63,7 +63,7 @@ const PLAZA = { x: 1500, y: 4300, r: 150 };
 const HOUSES = [{ x: 1760, y: 4060, r: 78, col: '#ff6b6b', chimney: true }, { x: 1080, y: 4330, r: 62, col: '#ff9f5a', chimney: true }, { x: 1900, y: 4450, r: 58, col: '#c98bff' },
   { x: 1800, y: 4780, r: 54, col: '#5aa9ff' }, { x: 1180, y: 4780, r: 56, col: '#ff7fb0' }, { x: 860, y: 4060, r: 52, col: '#ffd23f' }, { x: 2200, y: 4060, r: 54, col: '#5fd38d' }];
 const LANTERNS = [[1370, 4190], [1640, 4200], [1500, 4480], [1000, 4560], [1990, 4580]];
-const CAKE_SPOTS = [[700, 4450, 'berry'], [2350, 4650, 'berry'], [600, 4860, 'berry'], [2050, 4910, 'berry'], [850, 4530, 'shroom'], [2300, 4280, 'shroom']];
+const CAKE_SPOTS = [[700, 4450, 'berry'], [2110, 4650, 'berry'], [600, 4860, 'berry'], [2050, 4910, 'berry'], [850, 4530, 'shroom'], [2060, 4250, 'shroom']];   // nicht in den Fluss setzen (riverX)
 const BEE_FLOWERS = [{ x: 1320, y: 2920, c: 'r' }, { x: 1620, y: 2890, c: 'y' }, { x: 1480, y: 3120, c: 'b' }];
 const QUEST_BUSHES = [[2060, 1470], [1740, 1420], [2010, 1730], [520, 3280], [770, 3380], [380, 3060]];
 const NPC_ALL = ['owl', 'fox', 'frog', 'dragon', 'snail', 'squirrel', 'mouse', 'hedgehog', 'sheep', 'bird'];
@@ -91,7 +91,7 @@ const PATHS = [
 ];
 // Versteckte Glitzersterne (werden beim Aufbau auf freie Stellen geschoben)
 const GLITTER = [[600, 520], [1900, 430], [2950, 420], [4300, 520], [5250, 700], [5300, 2500], [4800, 3330], [3950, 3330],
-  [2650, 3420], [420, 3420], [300, 2200], [650, 1500], [1950, 1200], [3950, 2120], [4250, 1150],
+  [2790, 3420], [420, 3420], [300, 2200], [650, 1500], [1950, 1200], [3950, 2120], [4250, 1150],
   [380, 4850], [2300, 4900], [3300, 4650], [4700, 4300], [5200, 4900], [7470, 3300], [6230, 3420]];   // die letzten fünf liegen südlich der Hecke
 const uniMark = () => { const n = NAMES.find(n => n.id === Save.data.nameId); return n ? n.icon : null; };
 const hopLift = (h, amp = 24) => h > 0 ? Math.sin((1 - clamp(h, 0, 1)) * Math.PI) * amp : 0;
@@ -313,7 +313,11 @@ const World = {
   toWorld(p) { return { x: p.x / this.zoom + this.cam.x, y: p.y / this.zoom + this.cam.y }; },
   camTo(k) { const tx = clamp(this.T.x - this.vw() / 2, 0, WORLD.w - this.vw()), ty = clamp(this.T.y - this.vh() / 2 - 30 / this.zoom, 0, WORLD.h - this.vh()); this.cam.x = lerp(this.cam.x, tx, k); this.cam.y = lerp(this.cam.y, ty, k); },
   hud() { const r = Math.max(View.btn / 2, 48); return { pack: { x: VW - 16 - r, y: 16 + r, r }, hint: { x: 16 + r, y: 16 + r, r }, map: { x: VW - 16 - r, y: VH - 16 - r, r }, menu: { x: 46, y: VH - 46, r: 28 } }; },
-  slotScreen(id) { const h = this.hud(), n = npcOrder().length, i = npcOrder().indexOf(id); return { x: h.pack.x - h.pack.r - 30 - (n - 1 - i) * 46, y: h.pack.y }; },
+  slotGap() {   // Abstand der Kristall-Plätze: enger, wenn oben wenig Platz ist (schmale Bildschirme)
+    const h = this.hud(), n = npcOrder().length, GP = this.goalNow() ? this.goalPill() : null, left = GP && !GP.low ? GP.x + GP.w + 24 : h.hint.x + h.hint.r + 24, right = h.pack.x - h.pack.r - 30;
+    return clamp((right - left) / Math.max(1, n - 1), 30, 46);
+  },
+  slotScreen(id) { const h = this.hud(), n = npcOrder().length, i = npcOrder().indexOf(id); return { x: h.pack.x - h.pack.r - 30 - (n - 1 - i) * this.slotGap(), y: h.pack.y }; },
   slotWorld(id) { return this.toWorld(this.slotScreen(id)); },
   // Stufe des Kristalls, wie er gerade im Rucksack liegt (0 = nicht da, 1–3 = klein, groß, golden)
   packLv(id) { const d = Save.data.dragon; if (d.state === 'dropped' && d.who === id && this.grabbed) return 0; return Math.max(0, (Save.data.level[id] || 0) - (this.pending === id ? 1 : 0)); },
@@ -630,8 +634,7 @@ const World = {
     const area = inSky(T.x) ? 'wolken' : dist(T.x, T.y, ALTAR.x, ALTAR.y) < 480 ? 'berg' : T.y > HEDGE_Y ? 'dorf' : 'wald';
     if (this.area && area !== this.area) { this.banner = { name: area, t: 0 }; Sfx.play('win'); Voice.say('area_' + area); }
     const P = inSky(T.x) ? LAND_PAD : SKY_PAD, onP = dist(T.x, T.y, P.x, P.y) < 48;   // auf den Startplatz gelaufen?
-    if (onP && !this.onPad && !this.blocked() && !this.ev) this.usePad(P);
-    this.onPad = onP;
+    if (!this.ev && !this.blocked()) { if (onP && !this.onPad) this.usePad(P); this.onPad = onP; }   // während Feiern/Ereignissen warten, dann fliegen
     this.area = area; if (this.banner && (this.banner.t += dt) > 3) this.banner = null;
     if ((Save.data.wallet || 0) !== this.lastWallet) { this.lastWallet = Save.data.wallet || 0; this.starPop = 1; }
     const zt = this.ride ? (T.walk ? ZOOM_GALLOP : ZOOM_RIDE) : 1;
@@ -924,13 +927,13 @@ const World = {
       }
     }
     for (const b of this.bushes) if (b.dragon && dist(x, y, b.x, b.y - 18) < 70) { this.prank.found = true; Sfx.play('giggle'); return; }
+    if (this.questTap(x, y)) return;   // Auftragsgegenstände vor Einhorn/Figur, damit ein Gegenstand neben der Figur antippbar bleibt
     if (this.ride && dist(x, y, T.x, T.y - 55) < 66) { this.dismount(); return; }
     if (!this.ride && dist(x, y, U.x, U.y - 45) < 56) { if (dist(T.x, T.y, U.x, U.y) < 240) { this.mount(); } else { U.hop = 1; Sfx.play('hop'); Voice.say('uni_tap'); } return; }
     if (!this.ride && dist(x, y, T.x, T.y - 45) < 44) { T.hop = 1; Sfx.play('hop'); return; }
     for (const s of this.glitter) if (dist(x, y, s.x, s.y - 20) < 50) { Sfx.play('star'); this.walkTo(s.x, s.y); return; }
     for (const b of this.butterflies) if (b.away <= 0 && dist(x, y, b.x, b.y) < 52) { b.away = 7; b.dir = rnd(TAU); Sfx.play('flutter'); this.fx.burst(b.x, b.y, 6, { g: 40, sp1: 90, s1: 8 }); return; }
     for (const d of this.ducks) if (d.x != null && dist(x, y, d.x, d.y - 10) < 46) { d.splash = 1; Sfx.play('quak'); this.fx.burst(d.x, d.y, 10, { shape: 'dot', color: '#e6f7ff', g: 300, up: 80, sp1: 110, s1: 8 }); return; }
-    if (this.questTap(x, y)) return;
     for (const m of this.mushrooms) if (dist(x, y, m.x, m.y - 12) < 44) {
       m.squish = 1;
       if (m.note) { Sfx.play('note', m.note); this.fx.add({ x: m.x, y: m.y - 40, vy: -60, g: 0, life: 1, size: 14, color: m.col, shape: 'heart' }); }
