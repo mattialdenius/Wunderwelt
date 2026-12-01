@@ -119,6 +119,12 @@ const SPEECH = {
   reward_gold:     { text: 'Wow! Dein Kristall ist jetzt riesig und glitzert golden!', audio: null },
   all_gold:        { text: 'Unglaublich! Alle Kristalle glitzern golden. Du bist die Meisterin vom Zauberwald!', audio: null },
   /* --- Geschichte, Kapitel 1: Der zerbrochene Regenbogenkristall --- */
+  intro_1:         { text: 'Hallo {spieler}! Ich bin die weise Eule. Hoch oben auf dem Drachenberg leuchtete der Regenbogenkristall. Er ließ einen wunderschönen Regenbogen über dem Zauberwald strahlen.', audio: null },
+  intro_2:         { text: 'Doch eines Tages ist der Kristall heruntergefallen. Plumps! Er ist in acht bunte Splitter zerbrochen. Jetzt ist der Regenbogen ganz blass.', audio: null },
+  intro_3:         { text: 'Die Splitter sind weit geflogen: vier in den Zauberwald, zwei ins Pilzdorf und zwei hoch hinauf zu den Wolkeninseln.', audio: null },
+  intro_4:         { text: 'Wir Tiere passen auf die Splitter auf. Spiel mit uns und löse unsere Rätsel, dann schenken wir dir einen Splitter.', audio: null },
+  intro_5:         { text: 'Die goldene Leiste oben zeigt dir, welche Splitter du noch brauchst. Und wenn du nicht weiter weißt, tippe auf dein Einhorn!', audio: null },
+  intro_6:         { text: 'Sammle alle acht Splitter, dann leuchtet der Regenbogen wieder. Los geht es! Komm zu mir in den Wald!', audio: null },
   story_owl1:      { text: 'Hallo {spieler}! Schön, dass du da bist. Siehst du die Regenbogenbrücke am Himmel? Sie ist ganz blass geworden.', audio: null },
   story_owl2:      { text: 'Der Regenbogenkristall ist heruntergefallen und in acht Splitter zerbrochen. Ohne ihn leuchtet die Brücke nicht.', audio: null },
   story_owl3:      { text: 'Wir Tiere haben vier Splitter gefunden. Löst du unsere Rätsel, schenken wir sie dir! Fang am besten gleich bei mir an.', audio: null },
@@ -1487,6 +1493,7 @@ const StartScene = {
   btn() { return { x: VW / 2, y: VH * 0.6, r: Math.max(View.btn * 0.8, 86) }; },
   gear() { return { x: VW - 46, y: VH - 46, r: 28 }; },
   charBtn() { const r = Math.max(View.btn / 2, 52); return { x: 16 + r, y: 16 + r, r }; },
+  storyBtn() { const r = Math.max(View.btn / 2 - 4, 46), cb = this.charBtn(); return { x: cb.x, y: cb.y + cb.r + 18 + r, r }; },
   tPos() { return { x: VW * 0.5 - 380 < 60 ? 70 : VW * 0.5 - 380, y: VH - 40 }; },
   // Eltern-Bereich: 0 = Kristalle neu sammeln, 1 = alles neu, 2 = Lesen & Rechnen an/aus, 3 = zurück
   panelBtns() {
@@ -1526,6 +1533,7 @@ const StartScene = {
     const b = this.btn();
     c.fillStyle = 'rgba(255,255,255,0.45)'; circ(c, b.x, b.y, b.r + 22 + Math.sin(this.t * 4) * 6); c.fill();
     drawRoundBtn(c, b.x, b.y, b.r, { color: '#5fd38d', icon: 'play', pulse: !this.panel });
+    if (Save.data.player && Save.data.name) { const sb = this.storyBtn(); drawRoundBtn(c, sb.x, sb.y, sb.r, { color: '#fff3c4' }); c.save(); circ(c, sb.x, sb.y, sb.r - 3); c.clip(); drawActor(c, 'owl', sb.x, sb.y + sb.r * 0.95, { size: sb.r * 1.7, t: this.t, noShadow: true }); c.restore(); drawThing(c, 'book', sb.x + sb.r * 0.62, sb.y + sb.r * 0.6, 24); }
     const cb = this.charBtn();   // Knopf zum Figur-Ändern: zeigt den eigenen Kopf
     drawRoundBtn(c, cb.x, cb.y, cb.r, { color: '#fff7ea' });
     c.save(); circ(c, cb.x, cb.y, cb.r - 4); c.clip(); c.translate(cb.x, cb.y + cb.r * 2.25); c.scale(cb.r / 32, cb.r / 32); drawTHead(c, 1, {}); c.restore();
@@ -1564,6 +1572,7 @@ const StartScene = {
     }
     const b = this.btn(); if (hit(p, b.x, b.y, b.r + 14)) { this.start(p); return; }
     const cb = this.charBtn(); if (hit(p, cb.x, cb.y, cb.r + 8)) { Sfx.play('pop'); Game.go(CharScene, { edit: true }); return; }
+    if (Save.data.player && Save.data.name) { const sb = this.storyBtn(); if (hit(p, sb.x, sb.y, sb.r + 8)) { Sfx.play('pop'); Game.go(IntroScene, {}); return; } }
     const g = this.gear(); if (hit(p, g.x, g.y, g.r + 14)) { this.hold = p.id; this.holdT = 0; return; }
     const tp = this.tPos(); if (dist(p.x, p.y, tp.x, tp.y - 70) < 70) { Sfx.play('hop'); Voice.say('char_hello'); return; }
     Voice.say('start_welcome');
@@ -1573,7 +1582,7 @@ const StartScene = {
   start(p) {
     Sfx.play('pop'); if (p && p.type === 'touch') goFullscreen();
     if (!Save.data.player) Game.go(CharScene, {});              // neues Spiel: erst die eigene Figur
-    else if (Save.data.name) Game.go(World, { back: true }); else Game.go(NamingScene, {});
+    else if (Save.data.name) { if (!Save.data.introSeen && (Save.data.story || 0) === 0) Game.go(IntroScene, { first: true }); else Game.go(World, { back: true }); } else Game.go(NamingScene, {});
   }
 };
 
@@ -1626,8 +1635,12 @@ const CharScene = {
     // Namensschild: antippen öffnet die Tastatur
     const nb = D.nameBox;
     rr(c, nb.x - nb.w / 2, nb.y - nb.h / 2, nb.w, nb.h, 32); fs(c, '#fff', this.input ? '#ff8fb1' : '#e8dff5', 4);
-    if (this.name && !this.input) { c.font = '800 30px system-ui, sans-serif'; c.fillStyle = '#7a5cc9'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(this.name, nb.x, nb.y + 1, nb.w - 70); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; drawIcon(c, 'keys', nb.x + nb.w / 2 - 30, nb.y, 26); }
-    else drawIcon(c, 'keys', nb.x, nb.y, 46);
+    if (!this.name && !this.input) { c.strokeStyle = 'rgba(255,143,177,' + (0.45 + Math.sin(t * 5) * 0.35) + ')'; c.lineWidth = 5; rr(c, nb.x - nb.w / 2 - 7, nb.y - nb.h / 2 - 7, nb.w + 14, nb.h + 14, 38); c.stroke(); }
+    drawPencil(c, nb.x - nb.w / 2 + 34, nb.y, 30);
+    c.font = '800 28px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (this.name && !this.input) { c.fillStyle = '#7a5cc9'; c.fillText(this.name, nb.x + 18, nb.y + 1, nb.w - 90); }
+    else if (!this.input) { c.fillStyle = '#b9aed0'; c.fillText('Name', nb.x + 14, nb.y + 1); if ((t % 1) < 0.5) { c.fillStyle = '#ff8fb1'; c.fillRect(nb.x + 50, nb.y - 15, 3, 30); } }
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     // Bereiche
     D.cats.forEach((q, i) => {
       const on = this.cat === i;
@@ -1696,7 +1709,7 @@ const NamingScene = {
   update(dt) {
     this.t += dt; if (this.hop > 0) this.hop -= dt * 2; if (this.hintT > 0) this.hintT -= dt;
     if (!this.said && this.t > 1.1) { this.said = true; Voice.say('name_intro'); }
-    if (this.done >= 0) { this.done += dt; if (this.done > 3.2) Game.go(World, { first: true }); return; }
+    if (this.done >= 0) { this.done += dt; if (this.done > 3.2) Game.go(IntroScene, { first: true }); return; }
     this.idle += dt;
     if (this.idle > CONFIG.hintDelay) { this.idle = 0; this.hintT = 4; Sfx.play('hint'); Voice.say(this.sel >= 0 ? 'name_confirm' : 'name_intro'); }
   },
@@ -1737,6 +1750,77 @@ const NamingScene = {
     this.done = 0; Sfx.play('win'); Voice.say('name_done'); ScreenFx.confetti(VW, 70);
   }
 };
+
+/* ---------- Vorgeschichte: die Eule erklärt, worum es geht (einmal vor dem ersten Spiel, später über den Eulen-Knopf) ---------- */
+const INTRO_PAGES = ['intro_1', 'intro_2', 'intro_3', 'intro_4', 'intro_5', 'intro_6'];
+const IntroScene = {
+  enter(o) { this.first = !!(o && o.first); this.page = 0; this.t = 0; this.pt = 0; this.fx = new Fx(); this.say(); },
+  say() { this.pt = 0; this.waitT = 0; Voice.stop(); Voice.say(INTRO_PAGES[this.page], { pitch: 1.05 }); const e = SPEECH[INTRO_PAGES[this.page]]; this.minT = Math.max(3.2, (e ? e.text.length : 60) * 0.06); },
+  next() { if (this.page >= INTRO_PAGES.length - 1) { this.finish(); return; } this.page++; Sfx.play('pop'); this.say(); },
+  finish() { if (Game.pending) return; Voice.stop(); Save.data.introSeen = true; Save.store(); if (this.first) Game.go(World, { first: true }); else Game.go(StartScene, {}); },
+  stage() { const w = Math.min(640, VW - 360), h = Math.min(330, VH - 150); return { x: VW / 2 - w / 2 + 70, y: 26, w, h }; },
+  nextBtn() { const r = Math.max(View.btn / 2 + 4, 54); return { x: VW - 20 - r, y: VH - 20 - r, r }; },
+  update(dt) {
+    this.t += dt; this.pt += dt; this.fx.update(dt);
+    if (this.pt > this.minT && !Voice.busy()) { this.waitT += dt; if (this.waitT > 1.4) this.next(); }
+  },
+  draw(c) {
+    const t = this.t, S = this.stage(), p = this.page, cx = S.x + S.w / 2, by = S.y + S.h;
+    const g = c.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, '#2f3a73'); g.addColorStop(1, '#6a5aa8'); c.fillStyle = g; c.fillRect(0, 0, VW, VH);
+    c.fillStyle = 'rgba(255,255,255,0.7)'; for (let i = 0; i < 26; i++) { sparklePath(c, (i * 197 + 40) % VW, 8 + (i * 83) % (VH * 0.9), 1.5 + (Math.sin(t * 2 + i) + 1) * 1.2); c.fill(); }
+    // Bühne (Bilderbuchseite)
+    c.save(); rr(c, S.x, S.y, S.w, S.h, 26); c.clip();
+    const sky = c.createLinearGradient(0, S.y, 0, by); sky.addColorStop(0, p === 1 ? '#c9c0e6' : '#bfe3ff'); sky.addColorStop(1, '#f3e4ff'); c.fillStyle = sky; c.fillRect(S.x, S.y, S.w, S.h);
+    c.fillStyle = '#9fdc8e'; ell(c, cx, by + 40, S.w * 0.75, 110); c.fill();
+    const RBC = ['#ff7b9c', '#ff9f5a', '#ffd23f', '#9be7a0', '#5fd3c7', '#7db8ff', '#a98bff', '#e59bff'];
+    if (p === 0) {   // Kristall auf dem Drachenberg, Regenbogen strahlt
+      drawBigRainbow(c, cx, by + 20, S.h * 0.95, 1); drawMountain(c, cx, by - 10, t); drawAltar(c, cx, by - 150, t, true);
+      drawTree(c, { x: S.x + 70, y: by - 20, s: 1, kind: 0, shake: 0 }, t); drawTree(c, { x: S.x + S.w - 70, y: by - 30, s: 0.9, kind: 1, shake: 0 }, t);
+    } else if (p === 1) {   // Plumps! Splitter fliegen davon
+      drawMountain(c, cx, by - 10, t); drawAltar(c, cx, by - 150, t, false);
+      for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + (i - 3.5) * 0.36, d = 60 + ((this.pt * 120) % 220); drawCrystal(c, cx + Math.cos(a) * d * 1.6, by - 250 + Math.sin(a) * d * 0.5 + d * d * 0.004, 12, RBC[i]); }
+      if (this.pt < 1.2) { c.fillStyle = 'rgba(255,255,255,' + (0.8 - this.pt * 0.6) + ')'; c.fillRect(S.x, S.y, S.w, S.h); }
+      c.font = '900 40px system-ui, sans-serif'; c.fillStyle = '#ff6b6b'; c.textAlign = 'center'; c.fillText('Plumps!', cx, S.y + 56 + Math.sin(t * 6) * 4); c.textAlign = 'left';
+    } else if (p === 2) {   // drei Gebiete mit Splittern
+      const areas = [['BAUM', 'Wald', 4], ['shroom', 'Pilzdorf', 2], ['cloud', 'Wolken', 2]], w = S.w / 3; let k = 0;
+      areas.forEach((a, i) => { const x = S.x + w * (i + 0.5), y = S.y + S.h * 0.46; circ(c, x, y, Math.min(w, S.h) * 0.36); fs(c, i === 2 ? '#e6f2ff' : i === 1 ? '#ffe9e0' : '#e4f7df', '#fff', 4); drawThing(c, a[0], x, y - 10, 70);
+        for (let j = 0; j < a[2]; j++) { drawCrystal(c, x + (j - (a[2] - 1) / 2) * 24, y + 52 + Math.sin(t * 3 + j) * 3, 10, RBC[k++]); } });
+    } else if (p === 3) {   // Tiere geben Splitter für gelöste Rätsel
+      ['owl', 'fox', 'frog', 'dragon'].forEach((id, i) => { const x = S.x + S.w * (0.16 + i * 0.226), y = by - 40; drawActor(c, id, x, y, { size: 82, t: t + i, lift: Math.abs(Math.sin(t * 3 + i)) * 8 }); drawCrystal(c, x, y - 120 + Math.sin(t * 3 + i) * 4, 12, RBC[i]); });
+    } else if (p === 4) {   // so hilft das Spiel: goldene Leiste und Einhorn-Knopf
+      const y = S.y + S.h * 0.38; rr(c, cx - 150, y - 30, 300, 60, 30); fs(c, 'rgba(255,250,232,0.95)', '#f0b429', 4); drawThing(c, 'gate', cx - 112, y, 40);
+      for (let i = 0; i < 4; i++) { const x = cx - 60 + i * 38; if (i < 2) drawCrystal(c, x, y, 13, RBC[i]); else { c.setLineDash([4, 4]); circ(c, x, y, 13); c.strokeStyle = '#f0b429'; c.lineWidth = 2.5; c.stroke(); c.setLineDash([]); } }
+      c.font = '800 24px system-ui, sans-serif'; c.fillStyle = '#7a5a10'; c.fillText('2/4', cx + 92, y + 8);
+      const ub = { x: cx, y: S.y + S.h * 0.76 }; c.fillStyle = 'rgba(255,225,90,' + (0.4 + Math.sin(t * 6) * 0.2) + ')'; circ(c, ub.x, ub.y, 52); c.fill();
+      drawRoundBtn(c, ub.x, ub.y, 42, { color: '#fff7ea' }); c.save(); circ(c, ub.x, ub.y, 39); c.clip(); drawActor(c, 'unicorn', ub.x - 8, ub.y + 32, { size: 56, t: 1, noShadow: true, mark: uniMark() }); c.restore();
+    } else {   // Los geht's!
+      drawBigRainbow(c, cx, by + 20, S.h * 0.95, clamp(this.pt / 2.5, 0, 1));
+      drawActor(c, 'unicorn', cx - 70, by - 30, { size: 130, t, mark: uniMark(), lift: Math.abs(Math.sin(t * 4)) * 14 });
+      drawActor(c, 't', cx + 60, by - 30, { size: 120, t, lift: Math.abs(Math.sin(t * 4 + 1)) * 14 });
+    }
+    c.restore();
+    rr(c, S.x, S.y, S.w, S.h, 26); c.strokeStyle = '#fff'; c.lineWidth = 5; c.stroke();
+    // Eule erzählt
+    drawActor(c, 'owl', 90, VH - 24, { size: 140, t, lift: Voice.busy() ? Math.abs(Math.sin(t * 9)) * 6 : 0 });
+    // Seitenpunkte
+    for (let i = 0; i < INTRO_PAGES.length; i++) { circ(c, cx + (i - (INTRO_PAGES.length - 1) / 2) * 26, by + 30, i === p ? 9 : 6); fs(c, i === p ? '#ffd23f' : 'rgba(255,255,255,0.5)'); }
+    const N = this.nextBtn(), last = p === INTRO_PAGES.length - 1;
+    drawRoundBtn(c, N.x, N.y, N.r, { color: '#5fd38d', icon: last ? 'play' : 'right', pulse: this.pt > this.minT });
+    drawMiniExit(c); this.fx.draw(c);
+  },
+  down(p) {
+    const e = miniExit(); if (hit(p, e.x, e.y, e.r + 6)) { Sfx.play('tap'); this.finish(); return; }
+    this.next();
+  },
+  key(k) { if (k === 'Escape') this.finish(); else this.next(); }
+};
+
+function drawPencil(c, x, y, s) {   // Stift-Symbol für das Namensfeld
+  c.save(); c.translate(x, y); c.rotate(0.75); const k = s / 30; c.scale(k, k);
+  rr(c, -6, -22, 12, 34, 2); fs(c, '#ffd23f', '#e0a800', 2); rr(c, -6, -28, 12, 8, 3); fs(c, '#ff8fb1', '#e0708f', 2);
+  tri(c, -6, 12, 6, 12, 0, 24); fs(c, '#f3dcc0', '#c9a46e', 1.5); tri(c, -2, 19, 2, 19, 0, 24); c.fillStyle = '#3d2b3a'; c.fill();
+  c.restore();
+}
 
 /* ============ 5. WELT: DER ZAUBERWALD (Ansicht von oben) ============
    Große, frei begehbare Karte (5600 × 3600) mit Zonen:
@@ -4306,7 +4390,7 @@ function boot() {
   window.addEventListener('beforeunload', saveNow);
   // den Browser bitten, den Spielstand nicht bei Speicherplatzmangel zu löschen
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
-  window.ZW = { CONFIG, SPEECH, Game, Save, View, Input, World, StartScene, NamingScene, OwlGame, FoxGame, FrogGame, DragonGame, ReadGame, MathGame, CountGame, MemoryGame, SizeGame, MelodyGame, FinaleScene, CharScene, NPCS, Voice }; // zum Testen in der Konsole
+  window.ZW = { CONFIG, SPEECH, Game, Save, View, Input, World, StartScene, NamingScene, OwlGame, FoxGame, FrogGame, DragonGame, ReadGame, MathGame, CountGame, MemoryGame, SizeGame, MelodyGame, FinaleScene, CharScene, IntroScene, NPCS, Voice }; // zum Testen in der Konsole
   lastFrame = performance.now(); requestAnimationFrame(frame);
 }
 boot();

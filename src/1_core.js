@@ -100,6 +100,12 @@ const SPEECH = {
   reward_gold:     { text: 'Wow! Dein Kristall ist jetzt riesig und glitzert golden!', audio: null },
   all_gold:        { text: 'Unglaublich! Alle Kristalle glitzern golden. Du bist die Meisterin vom Zauberwald!', audio: null },
   /* --- Geschichte, Kapitel 1: Der zerbrochene Regenbogenkristall --- */
+  intro_1:         { text: 'Hallo {spieler}! Ich bin die weise Eule. Hoch oben auf dem Drachenberg leuchtete der Regenbogenkristall. Er ließ einen wunderschönen Regenbogen über dem Zauberwald strahlen.', audio: null },
+  intro_2:         { text: 'Doch eines Tages ist der Kristall heruntergefallen. Plumps! Er ist in acht bunte Splitter zerbrochen. Jetzt ist der Regenbogen ganz blass.', audio: null },
+  intro_3:         { text: 'Die Splitter sind weit geflogen: vier in den Zauberwald, zwei ins Pilzdorf und zwei hoch hinauf zu den Wolkeninseln.', audio: null },
+  intro_4:         { text: 'Wir Tiere passen auf die Splitter auf. Spiel mit uns und löse unsere Rätsel, dann schenken wir dir einen Splitter.', audio: null },
+  intro_5:         { text: 'Die goldene Leiste oben zeigt dir, welche Splitter du noch brauchst. Und wenn du nicht weiter weißt, tippe auf dein Einhorn!', audio: null },
+  intro_6:         { text: 'Sammle alle acht Splitter, dann leuchtet der Regenbogen wieder. Los geht es! Komm zu mir in den Wald!', audio: null },
   story_owl1:      { text: 'Hallo {spieler}! Schön, dass du da bist. Siehst du die Regenbogenbrücke am Himmel? Sie ist ganz blass geworden.', audio: null },
   story_owl2:      { text: 'Der Regenbogenkristall ist heruntergefallen und in acht Splitter zerbrochen. Ohne ihn leuchtet die Brücke nicht.', audio: null },
   story_owl3:      { text: 'Wir Tiere haben vier Splitter gefunden. Löst du unsere Rätsel, schenken wir sie dir! Fang am besten gleich bei mir an.', audio: null },

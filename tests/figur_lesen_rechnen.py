@@ -17,7 +17,7 @@ with sync_playwright() as p:
             if ev(expr): return
             time.sleep(0.08)
         raise Exception('timeout '+expr)
-    page.goto('file:///home/claude/index.html'); time.sleep(0.6)
+    page.goto('file://'+__import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','index.html'))); time.sleep(0.6)
     ev("()=>{localStorage.clear()}"); page.reload(); time.sleep(0.6)
     s=ev("()=>ZW.StartScene.btn()"); tap(s['x'],s['y'])
     wait("()=>ZW.Game.scene===ZW.CharScene&&ZW.Game.fade<0.05"); time.sleep(0.4); shot('char_start')
@@ -39,6 +39,7 @@ with sync_playwright() as p:
     wait("()=>ZW.Game.scene===ZW.NamingScene&&ZW.Game.fade<0.05"); print('player saved', ev("()=>JSON.stringify(ZW.Save.data.player)"))
     # Einhorn benennen
     time.sleep(1.3); L=ev("()=>ZW.NamingScene.layout()"); tap(L['btns'][0]['x'],L['btns'][0]['y']); time.sleep(0.3); tap(L['ok']['x'],L['ok']['y'])
+    wait("()=>ZW.Game.scene===ZW.IntroScene&&ZW.Game.fade<0.05",15); time.sleep(0.5); E=ev("()=>miniExit()"); tap(E['x'],E['y'])
     wait("()=>ZW.Game.scene===ZW.World&&ZW.Game.fade<0.05"); time.sleep(0.5)
     ev("()=>{ZW.World.prankCool=1e9;ZW.World.tipT=0;ZW.Save.data.story=3;ZW.Save.data.quests={snail:{s:'done'},squirrel:{s:'done'}}}")
     def go(id, game):
@@ -97,7 +98,7 @@ with sync_playwright() as p:
     g=css(*ev("()=>{const g=ZW.StartScene.gear();return [g.x,g.y]}")); page.mouse.move(*g); page.mouse.down(); time.sleep(1.8); page.mouse.up(); time.sleep(0.2)
     B=ev("()=>ZW.StartScene.panelBtns()"); tap(B[2]['x'],B[2]['y']); time.sleep(0.2); shot('panel4')
     assert ev("()=>ZW.Save.data.learn===false"); tap(B[2]['x'],B[2]['y']); assert ev("()=>ZW.Save.data.learn===true")
-    tap(B[3]['x'],B[3]['y']); time.sleep(0.2)
+    tap(B[4]['x'],B[4]['y']); time.sleep(0.2)
     # Figur später ändern: Knopf oben links
     cb=ev("()=>ZW.StartScene.charBtn()"); tap(cb['x'],cb['y']); wait("()=>ZW.Game.scene===ZW.CharScene&&ZW.Game.fade<0.05")
     assert ev("()=>ZW.CharScene.name==='Mia'&&ZW.CharScene.look.gender==='boy'")
