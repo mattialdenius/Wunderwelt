@@ -2,8 +2,8 @@
 /* ============ 5b. GESCHICHTE, GESPRÄCHE, AUFTRÄGE, RUCKSACK, LADEN ============
    Alles hier hängt sich an World an. Neue Aufträge = neuer Eintrag in QUESTS (+ Sprachtexte q_<id>_offer/_remind/_done).
    Ein Gespräch ist eine Liste von Zeilen: [wer spricht, Sprachtext-Schlüssel, Bilder in der Blase, { vars, choice }]. */
-const NPC_PITCH = { owl: 1.0, fox: 1.1, frog: 1.2, dragon: 1.7, snail: 1.25, squirrel: 1.45, duck: 1.3, bee: 1.6, bear: 0.75, mole: 0.95, bunny: 1.5, uni: 1.3, mouse: 1.4, hedgehog: 1.3, sheep: 1.15, bird: 1.65, puff: 1.55 };
-const COS = { acorn: 't', crown: 't', shroomhat: 't', cloudhat: 't', flowers: 'uni', bow: 'uni', stars: 'uni' };          // Schmuck: für T oder fürs Einhorn
+const NPC_PITCH = { owl: 1.0, fox: 1.1, frog: 1.2, dragon: 1.7, snail: 1.25, squirrel: 1.45, duck: 1.3, bee: 1.6, bear: 0.75, mole: 0.95, bunny: 1.5, uni: 1.3, mouse: 1.4, hedgehog: 1.3, sheep: 1.15, bird: 1.65, puff: 1.55, turtle: 0.95, badger: 0.85, kitten: 1.6, flora: 1.7, goat: 1.2, marmot: 1.35 };
+const COS = { acorn: 't', crown: 't', shroomhat: 't', cloudhat: 't', flowers: 'uni', bow: 'uni', stars: 'uni', bell: 'uni' };          // Schmuck: für T oder fürs Einhorn
 const SHOP = [{ id: 'feather', price: 3 }, { id: 'lens', price: 3 }, { id: 'lily', price: 3 }, { id: 'slow', price: 3 }, { id: 'eye', price: 3 }, { id: 'bow', price: 5, cos: true }, { id: 'crown', price: 8, cos: true }];
 const COLOR_WORD = { r: 'rote', y: 'gelbe', b: 'blaue' };
 const SPLITTERS_WALD = ['owl', 'fox', 'frog', 'dragon'];                       // Splitter aus Kapitel 1
@@ -12,8 +12,8 @@ const SPLITTERS = SPLITTERS_WALD.concat(['mouse', 'hedgehog', 'sheep', 'bird']);
 const CHAPTERS = [{ until: 3, ids: SPLITTERS_WALD, icon: 'gate', talk: 'owl' }, { until: 5, ids: ['mouse', 'hedgehog'], icon: 'wings', talk: 'mouse' },
   { until: 7, ids: ['sheep', 'bird'], icon: 'rainbow', talk: 'bird' }, { until: 9, ids: [], icon: 'gem', talk: 'dragon' }];
 const MAIN_NPCS = SPLITTERS;
-const ALBUM = ['owl', 'fox', 'frog', 'dragon', 'snail', 'squirrel', 'duck', 'bee', 'bear', 'mole', 'bunny', 'mouse', 'hedgehog', 'sheep', 'bird', 'puff'];
-const ITEM_VOICE = { chick: 'q_duck_item', nut: 'q_nut_found', lamp: 'q_lamp_item', berry: 'q_cake_item', shroom: 'q_cake_item', lamb: 'q_lamb_item', drop: 'q_drop_item' };
+const ALBUM = ['owl', 'fox', 'frog', 'dragon', 'snail', 'squirrel', 'duck', 'bee', 'bear', 'mole', 'bunny', 'mouse', 'hedgehog', 'sheep', 'bird', 'puff', 'turtle', 'badger', 'kitten', 'flora', 'goat', 'marmot'];
+const ITEM_VOICE = { chick: 'q_duck_item', nut: 'q_nut_found', lamp: 'q_lamp_item', berry: 'q_cake_item', shroom: 'q_cake_item', lamb: 'q_lamb_item', drop: 'q_drop_item', shroomkid: 'q_shroomkid_item', goatbell: 'q_goatbell_item' };
 // Nebenaufgaben. bushes = Nummern in QUEST_BUSHES; reward: helper/n, item, tool, cos, shop. Jede erledigte Aufgabe gibt zusätzlich 2 Glitzersterne.
 const QUESTS = {
   duck:     { type: 'collect', item: 'chick', n: 3, spots: [[2290, 2400], [1960, 2330], [2880, 2760]], follow: true, reward: { helper: 'lily', n: 2 }, show: ['chick', 'chick', 'chick'] },
@@ -25,8 +25,14 @@ const QUESTS = {
   squirrel: { type: 'collect', item: 'nut', n: 6, hide: 'tree', needLv: 1, learn: true, reward: { cos: 'acorn', shop: true }, show: ['nut', 'BAUM'] },
   mouse:    { type: 'collect', item: 'lamp', n: 5, spots: LANTERNS.map(l => [l[0], l[1] + 26, 'lamp']), needLv: 1, reward: { cos: 'shroomhat' }, show: ['lantern'] },
   hedgehog: { type: 'collect', item: 'mix', n: 6, spots: CAKE_SPOTS.map(q => [q[0], q[1] + (q[2] === 'berry' ? 30 : 0), q[2]]), needLv: 1, reward: { helper: 'eye', n: 2 }, show: ['berry', 'shroom'] },
-  sheep:    { type: 'collect', item: 'lamb', n: 3, spots: LAMB_SPOTS, needLv: 1, reward: { cos: 'cloudhat' }, show: ['lamb'] },
-  puff:     { type: 'collect', item: 'drop', n: 5, spots: DROP_SPOTS, reward: { cos: 'stars' }, show: ['drop'] }
+  sheep:    { type: 'collect', item: 'lamb', n: 3, spots: LAMB_SPOTS, follow: true, needLv: 1, reward: { cos: 'cloudhat' }, show: ['lamb'] },
+  puff:     { type: 'collect', item: 'drop', n: 5, spots: DROP_SPOTS, reward: { cos: 'stars' }, show: ['drop'] },
+  turtle:   { type: 'errand', to: 'mouse', give: 'parcel', back: 'key', reward: { helper: 'feather', n: 3 }, show: ['parcel', 'mouse'] },
+  badger:   { type: 'collect', item: 'shroomkid', n: 3, spots: SHROOMKID_SPOTS, follow: true, reward: { helper: 'eye', n: 2 }, show: ['shroomkid', 'shroomkid', 'shroomkid'] },
+  kitten:   { type: 'sequence', spots: SEQ_SPOTS.kitten, kind: 'bell', reward: { helper: 'lens', n: 2 } },
+  flora:    { type: 'errand', to: 'puff', give: 'seed', back: 'bloom', reward: { helper: 'lily', n: 2 }, show: ['seed', 'drop'] },
+  goat:     { type: 'collect', item: 'goatbell', n: 4, hide: 'rock', reward: { cos: 'bell' }, show: ['goatbell', 'rock'] },
+  marmot:   { type: 'sequence', spots: SEQ_SPOTS.marmot, kind: 'stone', reward: { helper: 'slow', n: 2 } }
 };
 const questBush = i => World.bushes[2 + i];                                    // die festen Auftrags-Büsche stehen nach den zwei ersten Büschen
 
@@ -82,7 +88,7 @@ Object.assign(World, {
       for (const it of s.items) { if (it.got) continue; const p = this.itemPos(it); const d = dist(p.x, p.y, this.T.x, this.T.y); if (d < bd) { bd = d; best = p; } }
       return best ? { x: best.x, y: best.y + (best.hidden ? 40 : 0), quest: id } : giver();
     }
-    if (q.type === 'sequence') { const f = BEE_FLOWERS.find(f => f.c === s.order[s.idx]); return { x: f.x, y: f.y + 30, quest: id }; }
+    if (q.type === 'sequence') { const f = (q.spots || BEE_FLOWERS).find(f => f.c === s.order[s.idx]); return { x: f.x, y: f.y + 30, quest: id }; }
     if (q.type === 'deliver') { const p = this.npcSpot(NPCS.bee); return { x: p.x, y: p.y, npc: 'bee', quest: id }; }
     if (q.type === 'errand' && S.inv[q.give]) { const p = this.npcSpot(NPCS[q.to]); return { x: p.x, y: p.y, npc: q.to, quest: id }; }
     return giver();
@@ -91,6 +97,7 @@ Object.assign(World, {
     if (it.shown) return { x: it.x, y: it.y };
     if (it.tree != null) { const tr = this.trees[it.tree]; return { x: tr.x, y: tr.y, hidden: true }; }
     if (it.bush != null) { const b = this.bushes[it.bush]; return { x: b.x, y: b.y, hidden: true }; }
+    if (it.rock != null) { const r = this.rocks[it.rock]; return { x: r.x, y: r.y, hidden: true }; }
     return { x: it.x, y: it.y };
   },
 
@@ -153,7 +160,7 @@ Object.assign(World, {
     if (n) n.hop = 1; this.T.face = 1;
     if (this.ride) { this.ride = false; this.U.x = this.T.x - 60; this.U.y = this.T.y; this.trail.length = 0; }
     const st = this.storyStep(); if (st && st.npc === id) { this.say(st.lines, st.after); return; }
-    for (const qid of this.activeQuests()) { const q = QUESTS[qid]; if (q.type === 'errand' && q.to === id && S.inv[q.give]) { S.inv[q.give] = 0; S.inv[q.back] = 1; Save.store(); Sfx.play('good'); this.say([[id, 'q_fox_letter', ['letter', 'answer']]]); return; } }
+    for (const qid of this.activeQuests()) { const q = QUESTS[qid]; if (q.type === 'errand' && q.to === id && S.inv[q.give]) { S.inv[q.give] = 0; S.inv[q.back] = 1; Save.store(); Sfx.play('good'); this.say([[id, SPEECH['q_' + qid + '_handover'] ? 'q_' + qid + '_handover' : 'q_fox_letter', [q.give, q.back]]]); return; } }
     const q = QUESTS[id], qs = this.qs(id), mini = () => { if (MINIGAMES[id] && (id !== 'dragon' || this.dragonReady())) this.startNpc(id); };
     if (q && this.questAvail(id) && (!qs || qs.s !== 'done')) {
       if (qs && this.questReady(id)) { this.completeQuest(id); return; }
@@ -167,15 +174,16 @@ Object.assign(World, {
     this.say([[id, 'npc_thanks', ['heart']]]);
   },
   remindKey(id) { if (id === 'bunny') return 'q_bunny_hide'; if (id === 'snail') return Save.data.inv.letter ? 'q_snail_remind' : 'q_snail_remind2'; return 'q_' + id + '_remind'; },
-  questIcons(id) { if (id === 'bee') { const s = this.qs('bee'); return (s ? s.order : ['r', 'y', 'b']).map(c => 'flower_' + c); } return QUESTS[id].show || []; },
+  questIcons(id) { const q = QUESTS[id]; if (q.type === 'sequence') { const s = this.qs(id); return (s ? s.order : ['r', 'y', 'b']).map(c => (q.kind || 'flower') + '_' + c); } return q.show || []; },
   questVars(id) { const s = this.qs(id); if (id === 'bee' && s) return { f1: COLOR_WORD[s.order[0]], f2: COLOR_WORD[s.order[1]], f3: COLOR_WORD[s.order[2]] }; return {}; },
   acceptQuest(id) {
     const q = QUESTS[id], S = Save.data, st = { s: 'active', n: 0 };
     if (q.type === 'collect' && !q.seq) st.items = this.makeQuestItems(q);
     if (q.type === 'sequence') { st.order = shuffle(['r', 'y', 'b']); st.idx = 0; }
+    if (q.hide === 'rock') st.items = this.rockItems(id, q.n);
     if (q.type === 'errand') S.inv[q.give] = 1;
     S.quests[id] = st; Save.store(); Sfx.play('good');
-    if (id === 'bee') this.say([[id, 'q_bee_remind', this.questIcons(id), { vars: this.questVars(id) }]]);
+    if (q.type === 'sequence') this.say([[id, 'q_' + id + '_remind', this.questIcons(id), { vars: this.questVars(id) }]]);
     else if (id === 'bunny') { NPCS.bunny.hop = 1; this.fx.burst(NPCS.bunny.x, NPCS.bunny.y - 40, 10, { g: 60 }); this.hideBunny(); }
     else Voice.say('quest_accept', { pitch: NPC_PITCH[id] });
   },
@@ -185,6 +193,10 @@ Object.assign(World, {
     // Nüsse: in sechs Bäumen rund um Flink
     const g = NPCS.squirrel, near = this.trees.map((tr, i) => ({ i, d: dist(tr.x, tr.y, g.x, g.y) })).filter(o => o.d > 140 && o.d < 900 && this.trees[o.i].y > 220 && this.trees[o.i].x > 140).sort((a, b) => a.d - b.d).slice(0, 10);
     return shuffle(near).slice(0, q.n).map(o => ({ tree: o.i, shown: false, got: false }));
+  },
+  rockItems(id, n) {   // Glöckchen unter Felsen rund um die Figur verstecken
+    const g = NPCS[id], near = this.rocks.map((r, i) => ({ i, d: dist(r.x, r.y, g.x, g.y) })).filter(o => o.d > 120 && o.d < 800).sort((a, b) => a.d - b.d).slice(0, 9);
+    return shuffle(near).slice(0, n).map(o => ({ rock: o.i, shown: false, got: false }));
   },
   hideBunny() {
     const st = this.qs('bunny'), opts = QUESTS.bunny.bushes.map(i => 2 + i).filter(b => b !== st.cur);
@@ -213,7 +225,12 @@ Object.assign(World, {
     for (const id of this.activeQuests()) {
       const q = QUESTS[id], st = this.qs(id);
       if (q.type === 'collect' && !q.seq) for (const it of st.items) if (it.shown && !it.got && dist(x, y, it.x, it.y - 12) < 46) { Sfx.play('tap'); this.walkTo(it.x, it.y); return true; }
-      if (q.type === 'sequence' && st.idx < 3) for (let i = 0; i < BEE_FLOWERS.length; i++) { const f = BEE_FLOWERS[i]; if (dist(x, y, f.x, f.y - 26) < 56) { Sfx.play('tap'); this.walkTo(f.x, f.y + 34, () => this.beeVisit(i)); return true; } }
+      if (q.type === 'sequence' && st.idx < 3 && id === 'bee') for (let i = 0; i < BEE_FLOWERS.length; i++) { const f = BEE_FLOWERS[i]; if (dist(x, y, f.x, f.y - 26) < 56) { Sfx.play('tap'); this.walkTo(f.x, f.y + 34, () => this.beeVisit(i)); return true; } }
+      if (q.type === 'sequence' && st.idx < 3 && q.spots) for (let i = 0; i < q.spots.length; i++) { const f = q.spots[i]; if (dist(x, y, f.x, f.y - 40) < 60) { Sfx.play('tap'); this.walkTo(f.x, f.y + 40, () => this.seqVisit(id, i)); return true; } }
+      if (q.hide === 'rock') for (const it of st.items) {
+        if (it.shown || it.got) continue; const r = this.rocks[it.rock];
+        if (dist(x, y, r.x, r.y - r.r * 0.45) < r.r + 10) { r.wob = 1; Sfx.play('land'); Sfx.play('crystal'); it.shown = true; const k = this.nearFree(r.x + r.r + 20, r.y + 10); it.x = (k % this.cols + 0.5) * WORLD.cell; it.y = (Math.floor(k / this.cols) + 0.5) * WORLD.cell; this.fx.burst(it.x, it.y - 20, 12, { g: 80, color: '#ffd23f' }); Save.store(); this.walkTo(it.x, it.y); return true; }
+      }
       if (q.hide === 'bush') {
         const cand = q.bushes.map(i => 2 + i);
         for (const bi of cand) { const b = this.bushes[bi]; if (dist(x, y, b.x, b.y - 18) > 52 || b.dragon) continue;
@@ -234,6 +251,13 @@ Object.assign(World, {
     st.n++; Sfx.play('star');
     if (id === 'bunny') { b.peek = 1; this.fx.burst(b.x, b.y - 40, 10, { shape: 'heart', color: '#ff9ecb', g: -40, sp1: 70 }); Voice.say(st.n >= q.n ? 'q_bunny_ready' : 'q_bunny_found', { pitch: NPC_PITCH.bunny }); if (st.n < q.n) this.bunnyT = 2.2; }
     else { const it = st.items.find(it => it.bush === bi); it.got = true; this.fx.burst(b.x, b.y - 30, 14, { g: 80 }); Voice.say('q_mole_found'); }
+    Save.store();
+  },
+  seqVisit(id, i) {   // Station i eines Reihenfolge-Auftrags besucht (Glocke läuten, Stein antippen)
+    const st = this.qs(id), q = QUESTS[id]; if (!st || st.s !== 'active' || st.idx >= 3) return;
+    const f = q.spots[i]; NPCS[id].hop = 1; f.ring = 1;
+    if (f.c === st.order[st.idx]) { st.idx++; Sfx.play('note', 600 + st.idx * 120); this.fx.burst(f.x, f.y - 50, 12, { g: 40, color: SEQ_COL[f.c] }); Voice.say(st.idx >= 3 ? 'q_seq_ready' : 'q_seq_good', { pitch: NPC_PITCH[id] }); }
+    else { st.idx = 0; Sfx.play('wrong'); Voice.say('q_seq_wrong', { pitch: NPC_PITCH[id] }); }
     Save.store();
   },
   beeVisit(i) {
@@ -266,15 +290,21 @@ Object.assign(World, {
       c.strokeStyle = '#5fbf57'; c.lineWidth = 5; line(c, f.x, f.y - 20, f.x, f.y); c.fillStyle = '#7ed56f'; ell(c, f.x + 10, f.y - 8, 10, 5, -0.5); c.fill();
       drawThing(c, 'flower_' + f.c, f.x, f.y - 30 + Math.sin(t * 2 + f.x) * 2, 52);
       if (done) { circ(c, f.x + 22, f.y - 50, 11); fs(c, '#5fd38d', '#fff', 2); drawIcon(c, 'check', f.x + 22, f.y - 50, 12); } }); });
+    for (const id in SEQ_SPOTS) { const st = this.qs(id), q = QUESTS[id];
+      SEQ_SPOTS[id].forEach(f => { if (!inView(f.x, f.y, 100)) return; if (f.ring > 0) f.ring = Math.max(0, f.ring - 0.02);
+        add(f.y, () => { const done = st && st.s === 'active' && st.order.indexOf(f.c) < st.idx;
+          if (q.kind === 'bell') drawSeqBell(c, f.x, f.y, SEQ_COL[f.c], t, f.ring || 0); else drawSeqStone(c, f.x, f.y, SEQ_COL[f.c], t, done || f.ring > 0);
+          if (done) { circ(c, f.x + 24, f.y - 78, 11); fs(c, '#5fd38d', '#fff', 2); drawIcon(c, 'check', f.x + 24, f.y - 78, 12); } }); }); }
     for (const id of this.activeQuests()) {
       const q = QUESTS[id], st = this.qs(id);
+      if (q.hide === 'rock') for (const it of st.items) if (!it.shown && !it.got) { const r = this.rocks[it.rock]; if (inView(r.x, r.y, 80)) add(r.y + 0.5, () => { const tw = Math.max(0, Math.sin(t * 3 + it.rock)); c.fillStyle = '#fff6b0'; sparklePath(c, r.x + r.r * 0.5, r.y - r.r * 1.1, 3 + tw * 7); c.fill(); }); }
       if (q.type !== 'collect' || q.seq) continue;
       for (const it of st.items) {
         if (it.got) continue;
-        if (it.shown) { if (!inView(it.x, it.y, 40) || it.k === 'lamp' || it.k === 'berry') continue; add(it.y, () => { if (it.k === 'shroom') drawGoldShroom(c, it.x, it.y, t); else if (q.item === 'lamb') drawActor(c, 'sheep', it.x, it.y, { size: 46, t: t + it.x, bell: false, lift: Math.abs(Math.sin(t * 3 + it.x)) * 8 }); else if (q.item === 'drop') { c.fillStyle = 'rgba(125,184,255,0.3)'; circ(c, it.x, it.y - 18, 22); c.fill(); drawDrop(c, it.x, it.y - 18 - Math.abs(Math.sin(t * 2.5 + it.x)) * 6, 1.3); } else if (q.item === 'chick') drawChick(c, it.x, it.y, t + it.x, 1.4); else if (q.item === 'nut') { c.fillStyle = 'rgba(255,240,140,0.4)'; circ(c, it.x, it.y - 14, 22); c.fill(); drawThing(c, 'nut', it.x, it.y - 14 - Math.abs(Math.sin(t * 3)) * 4, 30); } }); }
+        if (it.shown) { if (!inView(it.x, it.y, 40) || it.k === 'lamp' || it.k === 'berry') continue; add(it.y, () => { if (it.k === 'shroom') drawGoldShroom(c, it.x, it.y, t); else if (q.item === 'shroomkid') drawShroomKid(c, it.x, it.y - Math.abs(Math.sin(t * 4 + it.x)) * 6, t, 1.5); else if (q.item === 'goatbell') { drawThing(c, 'bell', it.x, it.y - 16, 30); } else if (q.item === 'lamb') drawActor(c, 'sheep', it.x, it.y, { size: 46, t: t + it.x, bell: false, lift: Math.abs(Math.sin(t * 3 + it.x)) * 8 }); else if (q.item === 'drop') { c.fillStyle = 'rgba(125,184,255,0.3)'; circ(c, it.x, it.y - 18, 22); c.fill(); drawDrop(c, it.x, it.y - 18 - Math.abs(Math.sin(t * 2.5 + it.x)) * 6, 1.3); } else if (q.item === 'chick') drawChick(c, it.x, it.y, t + it.x, 1.4); else if (q.item === 'nut') { c.fillStyle = 'rgba(255,240,140,0.4)'; circ(c, it.x, it.y - 14, 22); c.fill(); drawThing(c, 'nut', it.x, it.y - 14 - Math.abs(Math.sin(t * 3)) * 4, 30); } }); }
         else if (it.tree != null) { const tr = this.trees[it.tree]; if (inView(tr.x, tr.y, 150)) add(tr.y + 0.5, () => drawThing(c, 'nut', tr.x + 16 * tr.s, tr.y - 70 * tr.s + Math.sin(t * 3 + it.tree) * 2, 20)); }
       }
-      if (q.follow) { let k = 0; const tr = this.chickTrail; for (const it of st.items) if (it.got) { const p = tr[Math.max(0, tr.length - 1 - 5 * (k + 1))] || this.T; k++; add(p.y, () => drawChick(c, p.x, p.y, t * 1.3 + k, 1.3)); } }
+      if (q.follow) { let k = 0; const tr = this.chickTrail; for (const it of st.items) if (it.got) { const p = tr[Math.max(0, tr.length - 1 - 5 * (k + 1))] || this.T; k++; const kk = k; add(p.y, () => { if (q.item === 'lamb') drawActor(c, 'sheep', p.x, p.y, { size: 46, t: t + kk, bell: false, walk: true }); else if (q.item === 'shroomkid') drawShroomKid(c, p.x, p.y - Math.abs(Math.sin(t * 8 + kk)) * 5, t, 1.4); else drawChick(c, p.x, p.y, t * 1.3 + kk, 1.3); }); } }
     }
   },
   /* Sprechblase über einer Figur: gold = Geschichte, blau = Auftrag zu vergeben, grün = Auftrag fertig, sonst Minispiel */
@@ -305,7 +335,7 @@ Object.assign(World, {
       if (def.type === 'collect') {
         drawThing(c, def.show ? def.show[0] : def.item, q.x + 72, q.y + 28, 30);
         const sp = Math.min(13, 80 / def.n); for (let k = 0; k < def.n; k++) { circ(c, q.x + 96 + k * sp + 4, q.y + 28, 5); fs(c, k < st.n ? '#ffd54a' : '#fff', '#c9b8e0', 1.5); }
-      } else if (def.type === 'sequence') st.order.forEach((col, k) => { drawThing(c, 'flower_' + col, q.x + 72 + k * 32, q.y + 28, 26); if (k < st.idx) { circ(c, q.x + 82 + k * 32, q.y + 18, 7); fs(c, '#5fd38d'); } });
+      } else if (def.type === 'sequence') st.order.forEach((col, k) => { drawThing(c, (def.kind || 'flower') + '_' + col, q.x + 72 + k * 32, q.y + 28, def.kind ? 30 : 26); if (k < st.idx) { circ(c, q.x + 82 + k * 32, q.y + 18, 7); fs(c, '#5fd38d'); } });
       else if (def.type === 'deliver') { c.globalAlpha = S.inv[def.item] ? 1 : 0.35; drawThing(c, def.item, q.x + 76, q.y + 28, 30); c.globalAlpha = 1; drawThing(c, 'bear', q.x + 120, q.y + 28, 34); }
       else { drawThing(c, S.inv[def.give] ? def.give : def.back, q.x + 76, q.y + 28, 30); drawThing(c, S.inv[def.give] ? def.to : 'snail', q.x + 122, q.y + 28, 34); }
     }
@@ -423,7 +453,7 @@ Object.assign(World, {
       gold: all.filter(id => (S.level[id] || 0) >= 3).length, goldAll: all.length };
   },
   isFriend(id) { const S = Save.data; return !!(S.crystals[id] || (S.quests[id] && S.quests[id].s === 'done')); },
-  albumLayout() { const R = this.panelRect(), cols = 7, r = clamp(Math.min((R.w - 80) / cols / 2 - 8, (R.h - 150) / 3 / 2 - 12), 28, 50), cw = (R.w - 60) / cols;
+  albumLayout() { const R = this.panelRect(), cols = 8, r = clamp(Math.min((R.w - 80) / cols / 2 - 8, (R.h - 150) / 3 / 2 - 12), 28, 50), cw = (R.w - 60) / cols;
     return ALBUM.map((id, i) => ({ id, x: R.x + 30 + cw * (i % cols + 0.5), y: R.y + 100 + r + Math.floor(i / cols) * (r * 2 + 20), r })); },
   overlayDown(p) {
     const o = this.overlay, S = Save.data, X = this.ovClose();

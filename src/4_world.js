@@ -44,9 +44,19 @@ const NPCS = {
   // Wolkeninseln (Kapitel 3)
   sheep: { id: 'sheep', x: 6860, y: 980,  art: 'sheep',   size: 98, icon: 'size',    lift: 0, sound: 'hop', hop: 0 },
   bird:  { id: 'bird',  x: 7520, y: 1800, art: 'bird',    size: 74, icon: 'note',    lift: 16, sound: 'flutter', hop: 0 },
-  puff:  { id: 'puff',  x: 6760, y: 2600, art: 'cloudkid', size: 70, icon: 'drop',   lift: 22, sound: 'flutter', hop: 0, quest: true }
+  puff:  { id: 'puff',  x: 6760, y: 2600, art: 'cloudkid', size: 70, icon: 'drop',   lift: 22, sound: 'flutter', hop: 0, quest: true },
+  // weitere Auftragsfiguren: Pilzdorf, Wolkeninseln, Drachenberg
+  turtle: { id: 'turtle', x: 3000, y: 4150, art: 'turtle', size: 74, icon: 'parcel', lift: 0, sound: 'hop', hop: 0, quest: true },
+  badger: { id: 'badger', x: 4200, y: 4450, art: 'badger', size: 84, icon: 'shroomkid', lift: 0, sound: 'hop', hop: 0, quest: true },
+  kitten: { id: 'kitten', x: 560, y: 3880, art: 'kitten', size: 70, icon: 'bell_r', lift: 0, sound: 'hop', hop: 0, quest: true },
+  flora:  { id: 'flora',  x: 6230, y: 1730, art: 'butterfly', size: 62, icon: 'seed', lift: 26, sound: 'flutter', hop: 0, quest: true },
+  goat:   { id: 'goat',   x: 4650, y: 1000, art: 'goat', size: 84, icon: 'goatbell', lift: 0, sound: 'hop', hop: 0, quest: true },
+  marmot: { id: 'marmot', x: 5300, y: 1150, art: 'marmot', size: 72, icon: 'stone_r', lift: 0, sound: 'hop', hop: 0, quest: true }
 };
-const QUEST_NPCS = ['duck', 'bee', 'bear', 'mole', 'bunny', 'puff'];
+// Stationen für Reihenfolge-Aufträge (außer Biene): Mimis Glocken, Max' Echo-Steine
+const SEQ_SPOTS = { kitten: [{ x: 420, y: 4180, c: 'r' }, { x: 330, y: 4600, c: 'y' }, { x: 1450, y: 4720, c: 'b' }], marmot: [{ x: 5150, y: 980, c: 'r' }, { x: 5440, y: 1360, c: 'y' }, { x: 5080, y: 1380, c: 'b' }] };
+const SHROOMKID_SPOTS = [[3600, 4850], [4950, 4050], [4700, 4800]];
+const QUEST_NPCS = ['duck', 'bee', 'bear', 'mole', 'bunny', 'puff', 'turtle', 'badger', 'kitten', 'flora', 'goat', 'marmot'];
 const GATE = { x: 1500, y: HEDGE_Y };                                      // Pilztor: einziger Durchgang durch die Hecke (offen ab Ende Kapitel 1)
 // Pilzdorf
 const PLAZA = { x: 1500, y: 4300, r: 150 };
@@ -121,6 +131,7 @@ const World = {
     const occOK = (x, y, s) => { const i0 = Math.floor(x / BK), j0 = Math.floor(y / BK); for (let i = i0 - 2; i <= i0 + 2; i++) for (let j = j0 - 2; j <= j0 + 2; j++) { const a = occ.get(key(i, j)); if (a) for (const o of a) if (dist(x, y, o.x, o.y) < (s + o.s) / 2) return false; } return true; };
     const keep = [[START_POS.x, START_POS.y, 190], [RING.x, RING.y, 210], [DRAGON_HOME.x, DRAGON_HOME.y, 260], [NPCS.fox.x, NPCS.fox.y, 330]];
     for (const k in NPCS) keep.push([NPCS[k].x, NPCS[k].y, 200]);
+    for (const k in SEQ_SPOTS) for (const p of SEQ_SPOTS[k]) keep.push([p.x, p.y, 70]);
     keep.push([SKY_PAD.x, SKY_PAD.y, 170], [ALTAR.x, ALTAR.y - 120, 300], [GATE.x, GATE.y, 150], [PLAZA.x, PLAZA.y, PLAZA.r + 60]); for (const h of HOUSES) keep.push([h.x, h.y - h.r, h.r + 80]); for (const l of LANTERNS) keep.push([l[0], l[1], 50]); for (const q of CAKE_SPOTS) keep.push([q[0], q[1], 60]); for (const f of BEE_FLOWERS) keep.push([f.x, f.y, 90]); for (const q of QUEST_BUSHES) keep.push([q[0], q[1], 80]);
     for (const b of BRIDGES) { keep.push([b.x - 200, b.y, 170]); keep.push([b.x + 200, b.y, 170]); }
     const free0 = (x, y, m, pm) => this.terrainOK(x, y, m) && pathDist(x, y) > pm && keep.every(k => dist(x, y, k[0], k[1]) > k[2]);
@@ -811,9 +822,9 @@ const World = {
     if (this.banner) {   // Gebietsname beim Betreten (nur zur Freude, nicht zum Spielen nötig)
       const b = this.banner, a = clamp(Math.min(b.t / 0.4, (3 - b.t) / 0.6), 0, 1), B = { dorf: ['Pilzdorf', '#ff6b6b', 'shroom'], wald: ['Zauberwald', '#5fbf57', 'BAUM'], wolken: ['Wolkeninseln', '#7db8ff', 'cloud'], berg: ['Drachenberg', '#a98bff', 'dragon'] }[b.name];
       c.save(); c.globalAlpha = a; c.font = '800 34px system-ui, sans-serif'; const w = c.measureText(B[0]).width + 110;
-      rr(c, VW / 2 - w / 2, 22, w, 64, 32); fs(c, 'rgba(255,255,255,0.9)', B[1], 4);
-      drawThing(c, B[2], VW / 2 - w / 2 + 38, 54, 40);
-      c.fillStyle = '#5a4a7a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(B[0], VW / 2 + 22, 56); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      rr(c, VW / 2 - w / 2, 118, w, 64, 32); fs(c, 'rgba(255,255,255,0.9)', B[1], 4);
+      drawThing(c, B[2], VW / 2 - w / 2 + 38, 150, 40);
+      c.fillStyle = '#5a4a7a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(B[0], VW / 2 + 22, 152); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
       c.restore();
     }
     // Anzeige: Rucksack mit Kristallen, Glitzersterne, Einhorn-Hilfeknopf, Karte

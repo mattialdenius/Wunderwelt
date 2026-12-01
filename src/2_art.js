@@ -603,6 +603,15 @@ function drawThing(c, name, x, y, s) {
     case 'cloudhat': drawHat(c, 'cloud', 0, 18, 1.2); break;
     case 'stars': for (let i = 0; i < 5; i++) { const a = Math.PI * (1.05 + i * 0.22); starPath(c, Math.cos(a) * 20, 10 + Math.sin(a) * 20, 7); fs(c, ['#ffe066', '#ff9ecb', '#7db8ff', '#9be7a0', '#c9a5ff'][i], '#fff', 1); } break;
     case 'pad': drawSkyPad(c, 0, 14, Game.time, true); break;
+    case 'parcel': rr(c, -20, -16, 40, 32, 4); fs(c, '#d9a86a', '#a5763e', 2.5); c.strokeStyle = '#ff6b6b'; c.lineWidth = 5; line(c, 0, -16, 0, 16); line(c, -20, 0, 20, 0); circ(c, 0, -18, 6); fs(c, '#ff6b6b'); break;
+    case 'key': circ(c, -10, 0, 11); fs(c, '#ffd23f', '#e0a800', 3); circ(c, -10, 0, 4.5); fs(c, '#fff8e0'); rr(c, -1, -3, 24, 6, 3); fs(c, '#ffd23f', '#e0a800', 2); rr(c, 14, 2, 4, 8, 1); fs(c, '#ffd23f'); rr(c, 20, 2, 4, 6, 1); fs(c, '#ffd23f'); break;
+    case 'shroomkid': drawShroomKid(c, 0, 18, Game.time, 1.6); break;
+    case 'bell': case 'goatbell': c.beginPath(); c.moveTo(-16, 14); c.quadraticCurveTo(-16, -16, 0, -16); c.quadraticCurveTo(16, -16, 16, 14); c.closePath(); fs(c, '#ffd23f', '#e0a800', 2.5); rr(c, -19, 12, 38, 6, 3); fs(c, '#f0b429'); circ(c, 0, 20, 5); fs(c, '#e0a800'); c.fillStyle = 'rgba(255,255,255,0.6)'; ell(c, -6, -4, 3, 8, 0.3); c.fill(); break;
+    case 'bell_r': case 'bell_y': case 'bell_b': drawSeqBell(c, 0, 40, SEQ_COL[name.slice(-1)], 0, 0); break;
+    case 'stone_r': case 'stone_y': case 'stone_b': drawSeqStone(c, 0, 26, SEQ_COL[name.slice(-1)], 0, false); break;
+    case 'rock': c.fillStyle = 'rgba(40,40,70,0.18)'; ell(c, 0, 18, 26, 7); c.fill(); c.beginPath(); c.moveTo(-26, 18); c.quadraticCurveTo(-24, -14, 0, -18); c.quadraticCurveTo(24, -14, 26, 18); c.closePath(); fs(c, '#c9c6d6', '#9e9ab4', 2.5); c.fillStyle = '#fff6b0'; sparklePath(c, 14, -14, 7); c.fill(); break;
+    case 'seed': c.fillStyle = '#a5763e'; ell(c, 0, 4, 10, 14, 0.3); c.fill(); c.strokeStyle = '#7ddc8a'; c.lineWidth = 4; c.beginPath(); c.moveTo(2, -8); c.quadraticCurveTo(4, -22, 14, -24); c.stroke(); c.fillStyle = '#7ddc8a'; ell(c, 12, -22, 7, 4, -0.5); c.fill(); break;
+    case 'bloom': drawThing(c, 'flower_r', 0, -4, 46); c.fillStyle = '#ffe066'; sparklePath(c, 18, -20, 6); c.fill(); break;
     case 'scroll': rr(c, -18, -20, 36, 40, 4); fs(c, '#fff3d6', '#d9b98a', 2); rr(c, -22, -24, 44, 9, 4); fs(c, '#f0d9a8', '#c9a46e', 2); rr(c, -22, 16, 44, 9, 4); fs(c, '#f0d9a8', '#c9a46e', 2); c.strokeStyle = '#c9a46e'; c.lineWidth = 2; line(c, -10, -6, 10, -6); line(c, -10, 2, 6, 2); circ(c, 8, 10, 6); fs(c, '#ff6b6b', '#d9435e', 1.5); break;
     case 'gem': drawCrystal(c, 0, 0, 22, '#ffd23f'); break;
     default: drawIcon(c, name, 0, 0, 50);
@@ -621,6 +630,7 @@ function drawHat(c, kind, x, y, s = 1) {
 }
 function drawUniAcc(c, kind) {
   if (kind === 'flowers') { for (let i = 0; i < 5; i++) { c.fillStyle = PASTEL[i]; circ(c, 22 + i * 6, -96 + Math.abs(i - 2) * 3, 5); c.fill(); c.fillStyle = '#fff8c0'; circ(c, 22 + i * 6, -96 + Math.abs(i - 2) * 3, 1.8); c.fill(); } }
+  else if (kind === 'bell') { c.strokeStyle = '#ff6b6b'; c.lineWidth = 3; c.beginPath(); c.arc(30, -54, 9, 0.2, Math.PI - 0.2); c.stroke(); drawThing(c, 'bell', 30, -40, 13); }
   else if (kind === 'stars') { for (let i = 0; i < 5; i++) { starPath(c, 20 + i * 7, -97 + Math.abs(i - 2) * 3.5, 5); fs(c, ['#ffe066', '#ff9ecb', '#7db8ff', '#9be7a0', '#c9a5ff'][i], '#fff', 1); } }
   else if (kind === 'bow') { c.fillStyle = '#ff8fb1'; tri(c, -30, -50, -44, -60, -44, -40); c.fill(); tri(c, -30, -50, -16, -60, -16, -40); c.fill(); circ(c, -30, -50, 4); fs(c, '#f06a98'); }
 }
@@ -829,3 +839,82 @@ function drawSpeaker(c, x, y, s, mode) {   // Lautsprecher: all = mit Wellen, vo
   else { line(c, 12, -10, 30, 10); line(c, 30, -10, 12, 10); }
   c.restore();
 }
+
+/* ---- Neue Auftragsfiguren: Schildkröte Tilda, Dachs Bruno, Kätzchen Mimi, Bergziege Gerti, Murmeltier Max ---- */
+function eyes2(c, x1, x2, y, t, r = 3.2, ph = 0) { c.fillStyle = '#3d2b3a'; if (((t + ph) % 3.4) < 0.12) { c.fillRect(x1 - 3, y, 6, 1.6); c.fillRect(x2 - 3, y, 6, 1.6); } else { circ(c, x1, y, r); c.fill(); circ(c, x2, y, r); c.fill(); c.fillStyle = '#fff'; circ(c, x1 + 1, y - 1.2, r * 0.35); c.fill(); circ(c, x2 + 1, y - 1.2, r * 0.35); c.fill(); } }
+function cheeks(c, x1, x2, y) { c.fillStyle = 'rgba(255,150,180,0.7)'; circ(c, x1, y, 3); c.fill(); circ(c, x2, y, 3); c.fill(); }
+function smile(c, x, y, r = 4) { c.strokeStyle = '#3d2b3a'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0.2, Math.PI - 0.2); c.stroke(); }
+function drawTurtle(c, t) {
+  c.fillStyle = '#8fd17d'; [[-22, -6], [18, -6]].forEach(([x, y]) => { ell(c, x, y, 9, 6); c.fill(); });
+  ell(c, 30, -22, 12, 11); fs(c, '#9ee08a', '#6fb85d', 2);
+  ell(c, -4, -22, 30, 22); fs(c, '#c98a4a', '#9a6330', 3);
+  c.fillStyle = '#e0a868'; for (const [x, y] of [[-14, -28], [4, -32], [-4, -16], [12, -20], [-20, -16]]) { ell(c, x, y, 7, 5); c.fill(); }
+  c.fillStyle = '#ff8fb1'; ell(c, -4, -44, 10, 4); c.fill(); circ(c, -4, -46, 3.5); c.fill();
+  eyes2(c, 27, 36, -25, t, 2.4); smile(c, 33, -19, 3);
+}
+function drawBadger(c, t) {
+  c.fillStyle = '#4a4a5a'; [-12, 10].forEach(x => { rr(c, x - 5, -14, 10, 14, 4); c.fill(); });
+  ell(c, 0, -30, 26, 22); fs(c, '#8e8ea0', '#6c6c80', 2);
+  ell(c, 0, -26, 15, 14); fs(c, '#d8d8e4');
+  ell(c, 0, -58, 18, 16); fs(c, '#fff', '#c8c8d4', 2);
+  c.fillStyle = '#3f3f4f'; ell(c, -8, -60, 5, 12, 0.15); c.fill(); ell(c, 8, -60, 5, 12, -0.15); c.fill();
+  c.fillStyle = '#3f3f4f'; circ(c, -14, -72, 6); c.fill(); circ(c, 14, -72, 6); c.fill();
+  c.fillStyle = '#fff'; circ(c, -7, -58, 2.6); c.fill(); circ(c, 7, -58, 2.6); c.fill(); c.fillStyle = '#3d2b3a'; circ(c, -7, -58, 1.5); c.fill(); circ(c, 7, -58, 1.5); c.fill();
+  circ(c, 0, -49, 3.6); fs(c, '#3d2b3a'); cheeks(c, -11, 11, -50);
+  c.strokeStyle = '#c98a4a'; c.lineWidth = 3; line(c, 22, -10, 22, -48); c.fillStyle = '#ffe066'; circ(c, 22, -50, 5); c.fill();   // Wanderstock mit Laterne
+}
+function drawKitten(c, t) {
+  c.strokeStyle = '#ffb65c'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(16, -12); c.quadraticCurveTo(34, -18, 28 + Math.sin(t * 3) * 4, -40); c.stroke();
+  ell(c, 0, -22, 18, 16); fs(c, '#ffc27a', '#e89a48', 2);
+  c.fillStyle = '#fff3e0'; ell(c, 0, -18, 10, 10); c.fill();
+  c.fillStyle = '#ffc27a'; [-8, 8].forEach(x => { ell(c, x, -6, 6, 5); c.fill(); });
+  circ(c, 0, -46, 17); fs(c, '#ffc27a', '#e89a48', 2);
+  tri(c, -15, -54, -6, -62, -16, -68); fs(c, '#ffc27a', '#e89a48', 2); tri(c, 15, -54, 6, -62, 16, -68); fs(c, '#ffc27a', '#e89a48', 2);
+  c.fillStyle = '#ff9ecb'; tri(c, -13, -58, -9, -61, -14, -64); c.fill(); tri(c, 13, -58, 9, -61, 14, -64); c.fill();
+  eyes2(c, -6, 6, -48, t, 3, 1); c.fillStyle = '#ff8fb1'; tri(c, -2, -42, 2, -42, 0, -39); c.fill(); cheeks(c, -11, 11, -41);
+  c.strokeStyle = '#c98a4a'; c.lineWidth = 1.2; line(c, -6, -40, -18, -42); line(c, -6, -38, -18, -36); line(c, 6, -40, 18, -42); line(c, 6, -38, 18, -36);
+  c.strokeStyle = '#ff6b6b'; c.lineWidth = 3; line(c, -9, -31, 9, -31); circ(c, 0, -28, 3.5); fs(c, '#ffd23f', '#e0a800', 1);
+}
+function drawGoat(c, t) {
+  c.fillStyle = '#7a6a5a'; [-14, -5, 6, 15].forEach(x => { rr(c, x - 3, -16, 6, 16, 2); c.fill(); });
+  ell(c, 0, -32, 25, 17); fs(c, '#f4efe6', '#cfc6b6', 2);
+  c.strokeStyle = '#b89a6a'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.arc(-14, -66, 9, Math.PI * 0.9, Math.PI * 1.9); c.stroke(); c.beginPath(); c.arc(14, -66, 9, Math.PI * 1.1, Math.PI * 2.1); c.stroke();
+  ell(c, 0, -54, 13, 16); fs(c, '#f4efe6', '#cfc6b6', 2);
+  c.fillStyle = '#e6ddcd'; ell(c, -15, -56, 8, 4, -0.4); c.fill(); ell(c, 15, -56, 8, 4, 0.4); c.fill();
+  eyes2(c, -5, 5, -57, t, 2.8, 2); c.fillStyle = '#d9b3a0'; ell(c, 0, -44, 7, 5); c.fill(); cheeks(c, -9, 9, -48);
+  c.fillStyle = '#e6ddcd'; tri(c, -4, -40, 4, -40, 0, -30); c.fill();
+  c.strokeStyle = '#ff6b6b'; c.lineWidth = 3; line(c, -10, -36, 10, -36); drawThing(c, 'bell', 0, -27, 14);
+}
+function drawMarmot(c, t) {
+  ell(c, 0, -28, 20, 26); fs(c, '#c99a6a', '#9a6f45', 2);
+  c.fillStyle = '#f3dcc0'; ell(c, 0, -22, 12, 16); c.fill();
+  c.fillStyle = '#c99a6a'; [[-14, -36], [14, -36]].forEach(([x, y]) => { ell(c, x, y, 5, 8, x < 0 ? 0.5 : -0.5); c.fill(); });
+  circ(c, 0, -56, 15); fs(c, '#c99a6a', '#9a6f45', 2);
+  c.fillStyle = '#9a6f45'; circ(c, -11, -67, 4.5); c.fill(); circ(c, 11, -67, 4.5); c.fill();
+  c.fillStyle = '#f3dcc0'; ell(c, 0, -50, 8, 6); c.fill();
+  eyes2(c, -6, 6, -59, t, 2.8, 0.5); circ(c, 0, -53, 2.6); fs(c, '#3d2b3a');
+  c.fillStyle = '#fff'; c.fillRect(-2.5, -50, 5, 4); cheeks(c, -10, 10, -52);
+}
+function drawShroomKid(c, x, y, t, s = 1) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = 'rgba(40,70,50,0.18)'; ell(c, 0, 2, 12, 4); c.fill();
+  rr(c, -7, -16, 14, 16, 6); fs(c, '#fff3e0', '#e0c9a6', 1.5);
+  c.beginPath(); c.arc(0, -16, 15, Math.PI, 0); c.closePath(); fs(c, '#ff6b6b', '#d9435e', 1.5);
+  c.fillStyle = '#fff'; circ(c, -7, -22, 2.6); c.fill(); circ(c, 5, -25, 2); c.fill(); circ(c, 9, -19, 1.8); c.fill();
+  c.fillStyle = '#3d2b3a'; circ(c, -3, -9, 1.6); c.fill(); circ(c, 3, -9, 1.6); c.fill(); smile(c, 0, -6, 2);
+  c.restore();
+}
+const SEQ_COL = { r: '#ff6b6b', y: '#ffd23f', b: '#5aa9ff' };
+function drawSeqBell(c, x, y, col, t, ring) {   // Glocke an einem Pfosten (Mimis Glockenspiel)
+  c.strokeStyle = '#a5824e'; c.lineWidth = 5; line(c, x, y, x, y - 70); line(c, x - 18, y - 70, x + 18, y - 70);
+  c.save(); c.translate(x, y - 66); c.rotate(Math.sin(t * 12) * 0.4 * ring);
+  c.beginPath(); c.moveTo(-14, 26); c.quadraticCurveTo(-14, 2, 0, 2); c.quadraticCurveTo(14, 2, 14, 26); c.closePath(); fs(c, col, '#fff', 2.5);
+  circ(c, 0, 28, 4); fs(c, '#ffe066'); c.restore();
+}
+function drawSeqStone(c, x, y, col, t, lit) {   // leuchtender Kristallstein (Max' Echo-Spiel)
+  c.fillStyle = 'rgba(40,40,70,0.18)'; ell(c, x, y + 2, 24, 7); c.fill();
+  rr(c, x - 20, y - 16, 40, 18, 8); fs(c, '#d8d1ee', '#a99fcf', 2);
+  if (lit) { c.fillStyle = 'rgba(255,255,255,' + (0.4 + Math.sin(t * 8) * 0.2) + ')'; circ(c, x, y - 34, 30); c.fill(); }
+  drawCrystal(c, x, y - 34, 18, col);
+}
+Object.assign(ART, { turtle: (c, t) => drawTurtle(c, t), badger: (c, t) => drawBadger(c, t), kitten: (c, t) => drawKitten(c, t), goat: (c, t) => drawGoat(c, t), marmot: (c, t) => drawMarmot(c, t) });
