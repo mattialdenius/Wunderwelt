@@ -186,6 +186,7 @@ Object.assign(World, {
     if (q.type === 'sequence') this.say([[id, 'q_' + id + '_remind', this.questIcons(id), { vars: this.questVars(id) }]]);
     else if (id === 'bunny') { NPCS.bunny.hop = 1; this.fx.burst(NPCS.bunny.x, NPCS.bunny.y - 40, 10, { g: 60 }); this.hideBunny(); }
     else Voice.say('quest_accept', { pitch: NPC_PITCH[id] });
+    if (q.type === 'deliver' && this.questReady(id)) setTimeout(() => { if (Game.scene === World && !this.dlg) this.completeQuest(id); }, 900);
   },
   makeQuestItems(q) {
     if (q.spots) return q.spots.map(p => { const k = this.nearFree(p[0], p[1]); return { x: (k % this.cols + 0.5) * WORLD.cell, y: (Math.floor(k / this.cols) + 0.5) * WORLD.cell, shown: true, got: false, k: p[2] || q.item }; });

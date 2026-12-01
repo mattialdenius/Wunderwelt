@@ -484,7 +484,8 @@ const Save = {
   },
   store() { try { window.localStorage.setItem(CONFIG.saveKey, JSON.stringify(this.data)); } catch (e) {} },
   // Nur den Fortschritt löschen (Kristalle, Stufen, Drache); der Name des Einhorns bleibt
-  resetProgress() { const f = this.fresh(); f.name = this.data.name; f.nameId = this.data.nameId; f.player = this.data.player; f.learn = this.data.learn; f.cos = this.data.cos; f.wear = this.data.wear; f.wings = this.data.wings; f.sound = this.data.sound; this.data = f; this.store(); },
+  // Kristalle neu: Name, Figur, Schmuck, Ton bleiben; Flügel kommen mit Kapitel 2 neu
+  resetProgress() { const f = this.fresh(); f.name = this.data.name; f.nameId = this.data.nameId; f.player = this.data.player; f.learn = this.data.learn; f.cos = this.data.cos; f.wear = this.data.wear; f.sound = this.data.sound; this.data = f; this.store(); },
   reset() { const snd = this.data && this.data.sound; this.data = this.fresh(); if (snd) this.data.sound = snd; try { window.localStorage.removeItem(CONFIG.saveKey); } catch (e) {} }
 };
 

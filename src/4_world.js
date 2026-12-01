@@ -938,10 +938,10 @@ const World = {
       m.squish = 1;
       if (m.note) { Sfx.play('note', m.note); this.fx.add({ x: m.x, y: m.y - 40, vy: -60, g: 0, life: 1, size: 14, color: m.col, shape: 'heart' }); }
       else { Sfx.play('squeak'); this.fx.burst(m.x, m.y - 26, 7, { shape: 'dot', color: '#fff', g: -30, sp1: 70, s1: 7 }); }
-      return;
+      break;   // danach trotzdem hinlaufen
     }
-    for (const r of this.rocks) if (dist(x, y, r.x, r.y - r.r * 0.45) < r.r + 8) { r.wob = 1; Sfx.play('land'); this.fx.burst(r.x, r.y - r.r, 5, { shape: 'dot', color: '#d8d8e4', g: 200, sp1: 80, s1: 6 }); return; }
-    for (const b of this.bushes) if (dist(x, y, b.x, b.y - 18) < 48) { b.shake = 1; b.peek = 1; Sfx.play('rustle'); this.fx.burst(b.x, b.y - 24, 8, { shape: 'dot', color: '#74c985', g: 260, sp1: 120, s1: 8 }); return; }
+    for (const r of this.rocks) if (dist(x, y, r.x, r.y - r.r * 0.45) < r.r + 8) { r.wob = 1; Sfx.play('land'); this.fx.burst(r.x, r.y - r.r, 5, { shape: 'dot', color: '#d8d8e4', g: 200, sp1: 80, s1: 6 }); break; }
+    for (const b of this.bushes) if (dist(x, y, b.x, b.y - 18) < 48) { b.shake = 1; b.peek = 1; Sfx.play('rustle'); this.fx.burst(b.x, b.y - 24, 8, { shape: 'dot', color: '#74c985', g: 260, sp1: 120, s1: 8 }); break; }
     for (const tr of this.trees) if (dist(x, y, tr.x, tr.y - 80 * tr.s) < 42 * tr.s) { tr.shake = 1; Sfx.play('rustle'); this.fx.burst(tr.x, tr.y - 80 * tr.s, 9, { shape: 'dot', color: tr.kind === 1 ? '#f7a8c8' : '#84d48f', g: 220, sp1: 100, s1: 9 }); break; }
     if (Math.abs(x - riverX(y)) < 46 && !onBridge(x, y) || inEll(x, y, LAKE, 0) || inEll(x, y, POND, 0)) { Sfx.play('plop'); this.fx.burst(x, y, 8, { shape: 'dot', color: '#e6f7ff', g: 300, up: 80, sp1: 110, s1: 8 }); }
     this.dragTap = true; this.lastPathT = t; this.walkTo(x, y);

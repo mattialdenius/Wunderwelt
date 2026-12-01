@@ -1051,7 +1051,7 @@ const FinaleScene = {
     for (const s of this.sparks) { c.globalAlpha = clamp(s.life, 0, 1); c.fillStyle = s.col; circ(c, s.x, s.y, 3.5); c.fill(); } c.globalAlpha = 1;
     this.fx.draw(c);
     if (this.phase === 'cert') this.drawCert(c, t);
-    if (this.phase === 'fest' || this.phase === 'cert') { const H = this.homeBtn(); drawRoundBtn(c, H.x, H.y, H.r, { color: '#c9f2d6', icon: 'check', pulse: this.phase === 'cert' }); }
+    if (this.phase === 'cert') { const H = this.homeBtn(); drawRoundBtn(c, H.x, H.y, H.r, { color: '#c9f2d6', icon: 'check', pulse: true }); }
     if (this.phase === 'build') drawMiniExit(c);
   },
   certRect() { const w = Math.min(560, VW - 260), h = VH - 70; return { x: VW / 2 - w / 2, y: 30, w, h }; },
@@ -1078,7 +1078,7 @@ const FinaleScene = {
       return;
     }
     if (this.phase === 'fest' || this.phase === 'cert') {
-      const H = this.homeBtn(); if (hit(p, H.x, H.y, H.r + 8)) { Sfx.play('tap'); this.finish(); return; }
+      const H = this.homeBtn(); if (this.phase === 'cert' && hit(p, H.x, H.y, H.r + 8)) { Sfx.play('tap'); this.finish(); return; }
       if (this.phase === 'cert') { const R = this.certRect(); if (p.x > R.x && p.x < R.x + R.w && p.y > R.y && p.y < R.y + R.h) { this.readCert(); return; } }
       this.firework(p.x, p.y);
     }

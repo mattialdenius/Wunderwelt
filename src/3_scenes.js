@@ -65,8 +65,9 @@ const StartScene = {
         if (i === 3) drawSpeaker(c, q.x, q.y, q.r * 0.9, Save.data.sound || 'all');
         if (i === 0 && !arm) drawCrystal(c, q.x, q.y, 9, '#fff');
         if (i === 2) { drawIcon(c, 'abc', q.x, q.y - 12, 30); drawIcon(c, 'math', q.x, q.y + 16, 30); }
-        c.fillStyle = '#5a4a7a'; c.font = '700 18px system-ui, sans-serif'; c.fillText(arm ? 'Wirklich? Nochmal tippen' : q.label, q.x, q.y + q.r + 28);
-        c.fillStyle = '#8a7aa8'; c.font = '500 15px system-ui, sans-serif'; if (!arm && q.sub) c.fillText(q.sub, q.x, q.y + q.r + 50);
+        const fk = clamp((B[1].x - B[0].x) / 185, 0.62, 1), mw = (B[1].x - B[0].x) - 8;   // schmale Bildschirme: kleinere Schrift
+        c.fillStyle = '#5a4a7a'; c.font = '700 ' + Math.round(18 * fk) + 'px system-ui, sans-serif'; c.fillText(arm ? 'Wirklich? Nochmal tippen' : q.label, q.x, q.y + q.r + 28, arm ? mw * 1.6 : mw);
+        c.fillStyle = '#8a7aa8'; c.font = '500 ' + Math.round(15 * fk) + 'px system-ui, sans-serif'; if (!arm && q.sub) c.fillText(q.sub, q.x, q.y + q.r + 50, mw);
       });
       c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     }
@@ -75,7 +76,7 @@ const StartScene = {
   down(p) {
     if (this.panel) {
       const B = this.panelBtns(), i = B.findIndex(q => hit(p, q.x, q.y, q.r + 10));
-      if (i < 0 || i === 4) { this.panel = false; Sfx.play('tap'); if (i === 4 && this.fromWorld && Save.data.player && Save.data.name) Game.go(World, {}); return; }
+      if (i < 0 || i === 4) { this.panel = false; Sfx.play('tap'); if (this.fromWorld && Save.data.player && Save.data.name) Game.go(World, {}); return; }
       if (i === 2) { Save.data.learn = !Save.data.learn; Save.store(); Sfx.play('pop'); this.armed = -1; return; }
       if (i === 3) { const o = ['all', 'voice', 'off'], n = o[(o.indexOf(Save.data.sound || 'all') + 1) % 3]; Save.data.sound = n; Save.store(); this.armed = -1;
         if (n === 'off') Voice.stop(); Sfx.play('pop'); if (n === 'voice') Voice.say('sound_voice'); return; }
@@ -114,10 +115,11 @@ const CharScene = {
   leave() { this.closeInput(true); },
   count(cat) { return { gender: 2, style: STYLE_ORDER.length, hair: 8, skin: 6, cloth: 8 }[cat]; },
   layout() {
-    const px = clamp(VW * 0.19, 120, 250), catX = px * 2 + 30, gx0 = catX + 70, gx1 = VW - 24, cols = 4, cell = (gx1 - gx0) / cols;
-    const cr = 52, r = clamp(cell * 0.4, 30, 56);   // Kategorie-Knöpfe mindestens ~70 px
-    return { prev: { x: px, y: VH - 50 }, nameBox: { x: px, y: 60, w: clamp(px * 1.7, 200, 340), h: 64 }, cats: CHAR_CATS.map((_, i) => ({ x: catX, y: 58 + i * (VH - 116) / 4, r: cr })),
-      opt: k => ({ x: gx0 + cell * (k % cols + 0.5), y: 128 + Math.floor(k / cols) * 132, r: Math.min(r, 54) }), ok: { x: VW - 24 - Math.max(View.btn / 2, 54), y: VH - 24 - Math.max(View.btn / 2, 54), r: Math.max(View.btn / 2, 54) } };
+    const px = clamp(VW * 0.19, 120, 250), catX = px * 2 + 30, gx0 = catX + 70, gx1 = VW - 24, cols = (gx1 - gx0) / 4 < 100 ? 3 : 4, cell = (gx1 - gx0) / cols;
+    const n = this.count ? this.count(CHAR_CATS[this.cat || 0]) : 10, rows = Math.ceil(n / cols), rowH = rows > 1 ? Math.min(132, (VH - 128 - 150) / (rows - 1)) : 132;
+    const cr = 51, r = Math.min(clamp(cell * 0.4, 30, 56), rowH * 0.46);   // Kategorie-Knöpfe ~70 px, Abstände für schmale Bildschirme
+    return { prev: { x: px, y: VH - 50 }, nameBox: { x: px, y: 60, w: Math.min(clamp(px * 1.7, 200, 340), 2 * (catX - cr - 16 - px)), h: 64 }, cats: CHAR_CATS.map((_, i) => ({ x: catX, y: 56 + i * (VH - 112) / 4, r: cr })),
+      opt: k => ({ x: gx0 + cell * (k % cols + 0.5), y: 128 + Math.floor(k / cols) * rowH, r: Math.min(r, 54) }), ok: { x: VW - 24 - Math.max(View.btn / 2, 54), y: VH - 24 - Math.max(View.btn / 2, 54), r: Math.max(View.btn / 2, 54) } };
   },
   update(dt) {
     this.t += dt; if (this.hop > 0) this.hop -= dt * 2;

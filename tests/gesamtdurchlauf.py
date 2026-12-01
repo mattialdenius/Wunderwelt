@@ -251,7 +251,8 @@ with sync_playwright() as p:
             for col in st()['order']:
                 f = [f for f in spots if f['c'] == col][0]; tp(f['x'] - 90, f['y'] + 80); tap(*world_pos(f['x'], f['y'] - 40)); wait("(1)&&!ZW.World.T.path", 10); time.sleep(0.6)
         elif q['type'] == 'deliver':
-            pass
+            time.sleep(1.5); settle()
+            if ev("(id)=>ZW.World.qs(id).s==='done'", id): print('   Auftrag %s sofort erledigt (Gegenstand war schon da)' % id); return
         elif q['type'] == 'errand':
             talk_any(q['to']); settle()
         settle(); assert ev("(id)=>ZW.World.questReady(id)", id), 'Auftrag nicht fertig: ' + id
@@ -337,7 +338,7 @@ with sync_playwright() as p:
     assert ev("()=>{const P=ZW.World.progress();return P.qDone===P.qAll}"), 'nicht alle Aufträge'
     tp(1500, 3300); walk(1500, 3820, "()=>ZW.World.T.y>3700")
     tp(5200, 1650); walk(5390, 1650, "()=>!!ZW.World.ev"); wait("()=>!ZW.World.ev&&ZW.World.T.x>5700", 15); settle()
-    pk = ev("()=>ZW.World.hud().pack"); tap(pk['x'], pk['y']); time.sleep(0.4); cb = ev("()=>ZW.World.packLayout().cert"); assert cb; tap(cb['x'], cb['y']); scene('FinaleScene'); h = ev("()=>ZW.FinaleScene.homeBtn()"); time.sleep(1); tap(h['x'], h['y']); scene('World')
+    pk = ev("()=>ZW.World.hud().pack"); tap(pk['x'], pk['y']); time.sleep(0.4); cb = ev("()=>ZW.World.packLayout().cert"); assert cb; tap(cb['x'], cb['y']); scene('FinaleScene'); h = ev("()=>ZW.FinaleScene.homeBtn()"); wait("()=>ZW.FinaleScene.phase==='cert'", 15); time.sleep(0.5); tap(h['x'], h['y']); scene('World')
     print('7 Rückreise, Urkunde im Rucksack ok')
     print('Sprache:', ev("()=>JSON.stringify(window.__badSpeech)"))
     print('loop errors:', ev("()=>window.__zwErrors||0"), 'errors:', errs)
