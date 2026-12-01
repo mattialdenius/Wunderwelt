@@ -335,6 +335,7 @@ const World = {
   hintTarget() { const t = this.hintTarget0(); return t && !this.viaPad(t) ? this.hintTargetNear() : this.viaPad(t); },
   hintTargetNear() { const si = this.nearestStar(); return si >= 0 ? { x: this.glitter[si].x, y: this.glitter[si].y, star: true } : null; },
   hintTarget0() {
+    if (this.goalFocus) { this.goalFocus = false; const g = this.goalTarget(); if (g) return g; }
     if (this.crystalGround) return { x: this.crystalGround.x, y: this.crystalGround.y, crystal: true };
     const sq = this.storyQuestTarget(); if (sq) return sq;   // erst Geschichte, dann Aufträge
     const av = npcOrder().filter(id => (id !== 'dragon' || this.dragonReady()) && (Save.data.wings || !inSky(NPCS[id].x)) && (Save.data.story >= 3 || NPCS[id].y < HEDGE_Y));
@@ -818,6 +819,7 @@ const World = {
     // Anzeige: Rucksack mit Kristallen, Glitzersterne, Einhorn-Hilfeknopf, Karte
     const H = this.hud(), s0 = this.slotScreen(npcOrder()[0]);
     rr(c, s0.x - 30, H.pack.y - 27, H.pack.x - s0.x + 30, 54, 27); fs(c, 'rgba(255,255,255,0.75)');
+    { const G = this.goalNow(); if (G) for (const id of G.ids) { const s = this.slotScreen(id); if (s.x > 0) { circ(c, s.x, s.y, 21); c.strokeStyle = '#f0b429'; c.lineWidth = 3.5; c.stroke(); } } }
     for (const id of npcOrder()) { const s = this.slotScreen(id); const pl = this.packLv(id); if (pl > 0) { if (pl >= 3) { c.fillStyle = 'rgba(255,213,74,' + (0.5 + Math.sin(t * 4) * 0.2) + ')'; circ(c, s.x, s.y, 24); c.fill(); } drawCrystal(c, s.x, s.y, 10 + pl * 4, CRYSTAL_COL[id]); } else { c.setLineDash([5, 5]); circ(c, s.x, s.y, 15); c.strokeStyle = 'rgba(150,130,180,0.6)'; c.lineWidth = 2.5; c.stroke(); c.setLineDash([]); } }
     c.save(); c.translate(H.pack.x, H.pack.y); c.rotate(this.packWig > 0 ? Math.sin(this.packWig * 22) * 0.2 * this.packWig : 0);
     circ(c, 0, 0, H.pack.r); fs(c, '#fff7ea', '#fff', 4); drawBackpack(c, 0, 4, H.pack.r * 1.05);
@@ -827,6 +829,7 @@ const World = {
     rr(c, sx, sy - 20, 92, 40, 20); fs(c, 'rgba(255,255,255,0.75)');
     c.save(); c.translate(sx + 22, sy); c.scale(sp, sp); starPath(c, 0, 0, 15); fs(c, '#ffe066', '#f0b429', 2.5); c.restore();
     c.fillStyle = '#7a5cc9'; c.font = '800 22px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(Save.data.wallet || 0), sx + 62, sy + 1); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    this.drawGoal(c, t);
     drawRoundBtn(c, H.hint.x, H.hint.y, H.hint.r, { color: '#fff7ea', glow: !!this.hint });
     c.save(); circ(c, H.hint.x, H.hint.y, H.hint.r - 3); c.clip(); drawActor(c, 'unicorn', H.hint.x - 10, H.hint.y + H.hint.r * 0.78, { size: H.hint.r * 1.35, t: 1, noShadow: true, mark: uniMark() }); c.restore();
     drawRoundBtn(c, H.map.x, H.map.y, H.map.r, { color: '#fff7ea', icon: 'map', iconScale: 1.1 });
@@ -849,9 +852,23 @@ const World = {
     { const [gx, gy] = P(GATE.x, GATE.y); drawThing(c, 'gate', gx, gy - 6, 30); }
     for (const Q of [SKY_PAD, LAND_PAD]) { const [px, py] = P(Q.x, Q.y); drawThing(c, 'wings', px, py - 8, 26); }
     { const [ax, ay] = P(ALTAR.x, ALTAR.y); drawCrystal(c, ax, ay - 12, 10, Save.data.story >= 9 ? '#ffd23f' : '#c9c0e6'); }
-    visibleNpcs().forEach((id, i) => { const [x, y] = P(NPCS[id].x, NPCS[id].y); c.save(); c.translate(x, y - 18); c.scale(0.62, 0.62); this.npcBubble(c, id, 0, 0, i, t, true); c.restore(); });
+    visibleNpcs().forEach((id, i) => { if (this.npcHidden(id)) return; const [x, y] = P(NPCS[id].x, NPCS[id].y), main = MAIN_NPCS.includes(id), side = !!QUESTS[id];
+      c.save(); c.translate(x, y - 18); c.scale(0.62, 0.62); this.npcBubble(c, id, 0, 0, i, t, true); c.restore();
+      const by = y - 18 + Math.sin(t * 3 + i) * 3.1, S = Save.data, G = this.goalNow(), reach = (S.story >= 3 || NPCS[id].y < HEDGE_Y) && (S.wings || !inSky(NPCS[id].x));
+      if (main && !S.crystals[id] && !(G && G.ids.includes(id))) { if (!side) return; }   // Hauptfigur eines späteren Kapitels: noch kein goldener Ring
+      else if (main) { if (!reach) c.globalAlpha = 0.4; }
+      if (!reach) { c.globalAlpha = 0.4; }
+      if (main && (S.crystals[id] || (G && G.ids.includes(id)))) { const done = Save.data.crystals[id]; c.globalAlpha = done ? 0.45 : 1; circ(c, x, by, 27); c.strokeStyle = '#f0b429'; c.lineWidth = 5; c.stroke(); c.globalAlpha = 1; if (done) { circ(c, x + 18, by - 18, 8); fs(c, '#5fd38d', '#fff', 2); drawIcon(c, 'check', x + 18, by - 18, 10, '#fff'); } }
+      const mainRing = main && (S.crystals[id] || (G && G.ids.includes(id)));
+      if (side) { const done = Save.data.quests[id] && Save.data.quests[id].s === 'done'; c.globalAlpha = done || !reach ? 0.45 : 1; circ(c, x, by, mainRing ? 33 : 27); c.strokeStyle = '#3f8ef0'; c.lineWidth = mainRing ? 3.5 : 5; c.stroke(); c.globalAlpha = 1; if (done && !mainRing) { circ(c, x + 18, by - 18, 8); fs(c, '#5fd38d', '#fff', 2); drawIcon(c, 'check', x + 18, by - 18, 10, '#fff'); } }
+      c.globalAlpha = 1;
+    });
+    { const G = this.goalNow(), lx = M.x + M.w - 242, ly = M.y + M.h - 74; rr(c, lx, ly, 230, 62, 12); fs(c, 'rgba(255,250,236,0.93)', '#d9b98a', 2);
+      c.font = '700 15px system-ui, sans-serif'; c.fillStyle = '#5a4a7a'; c.textBaseline = 'middle';
+      circ(c, lx + 20, ly + 18, 10); c.strokeStyle = '#f0b429'; c.lineWidth = 4; c.stroke(); c.fillText('Hauptaufgabe', lx + 38, ly + 19); if (G) drawThing(c, G.icon, lx + 160, ly + 18, 24);
+      circ(c, lx + 20, ly + 44, 10); c.strokeStyle = '#3f8ef0'; c.lineWidth = 4; c.stroke(); c.fillText('Nebenaufgabe', lx + 38, ly + 45); c.textBaseline = 'alphabetic'; }
     const D = this.dragon;
-    if (D.vis) { const [x, y] = P(D.x, D.y); drawActor(c, 'dragon', x, y + 6, { size: 34, t, noShadow: true, flip: true }); }
+    if (D.vis) { const [x, y] = P(D.x, D.y); drawActor(c, 'dragon', x, y + 6, { size: 34, t, noShadow: true, flip: true }); const G = this.goalNow(), done = Save.data.crystals.dragon; if (done || (G && (G.ids.includes('dragon') || G.talk === 'dragon'))) { c.globalAlpha = done && !(G && G.talk === 'dragon' && Save.data.story >= 7) ? 0.45 : 1; circ(c, x, y - 8, 24); c.strokeStyle = '#f0b429'; c.lineWidth = 5; c.stroke(); c.globalAlpha = 1; } }
     if (this.crystalGround) { const [x, y] = P(this.crystalGround.x, this.crystalGround.y); drawCrystal(c, x, y - 6, 9 + Math.sin(t * 6) * 2, CRYSTAL_COL[this.crystalGround.who]); }
     const [tx, ty] = P(this.T.x, this.T.y), pul = 1 + Math.sin(t * 5) * 0.12;
     c.fillStyle = 'rgba(255,143,177,0.45)'; circ(c, tx, ty - 14, 24 * pul); c.fill();
@@ -880,6 +897,7 @@ const World = {
     if (this.blocked()) return;
     this.idle = 0;
     if (hit(p, H.hint.x, H.hint.y, H.hint.r + 6)) { this.showHint(); return; }
+    { const GP = this.goalPill(); if (GP && p.x > GP.x && p.x < GP.x + GP.w && p.y > GP.y - 8 && p.y < GP.y + GP.h + 8) { this.goalFocus = true; Sfx.play('tap'); this.showHint(); return; } }
     if (hit(p, H.map.x, H.map.y, H.map.r + 6)) { this.mapOpen = true; this.T.path = null; Sfx.play('pop'); Voice.say('map_open'); return; }
     const w0 = this.toWorld(p), x = w0.x, y = w0.y, T = this.T, U = this.U, t = this.time, D = this.dragon;
     this.dragTap = false;

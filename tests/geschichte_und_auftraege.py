@@ -104,7 +104,7 @@ with sync_playwright() as p:
         tr = ev("(i)=>{const W=ZW.World,it=W.qs('squirrel').items[i],tr=W.trees[it.tree];return [tr.x,tr.y,tr.s]}", i)
         tp(tr[0] - 80, tr[1] + 90); tap(*world_pos(tr[0], tr[1] - 80 * tr[2])); time.sleep(0.2)
         it = ev("(i)=>{const it=ZW.World.qs('squirrel').items[i];return [it.shown,it.x,it.y]}", i); assert it[0], 'nut %d not shown' % i
-        tp(it[1] - 30, it[2]); time.sleep(0.3)
+        tp(it[1] - 30, it[2]); wait("(i)=>true" if False else "()=>ZW.World.qs('squirrel').items[%d].got" % i, 5)
     assert ev("()=>ZW.World.questReady('squirrel')"); talk('squirrel'); settle()
     assert ev("()=>ZW.Save.data.shopOpen&&ZW.Save.data.wear.t==='acorn'"); print('squirrel ok, wallet', ev("()=>ZW.Save.data.wallet"))
     # Laden: Feder kaufen, Krone zu teuer

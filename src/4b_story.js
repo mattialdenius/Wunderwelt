@@ -8,6 +8,10 @@ const SHOP = [{ id: 'feather', price: 3 }, { id: 'lens', price: 3 }, { id: 'lily
 const COLOR_WORD = { r: 'rote', y: 'gelbe', b: 'blaue' };
 const SPLITTERS_WALD = ['owl', 'fox', 'frog', 'dragon'];                       // Splitter aus Kapitel 1
 const SPLITTERS = SPLITTERS_WALD.concat(['mouse', 'hedgehog', 'sheep', 'bird']);                 // alle bisher erreichbaren Splitter (8 insgesamt geplant)
+// Hauptaufgaben je Kapitel: diese Kristalle braucht man, um weiterzukommen (Tor, Flügel, Wolkeninseln, Drachenberg)
+const CHAPTERS = [{ until: 3, ids: SPLITTERS_WALD, icon: 'gate', talk: 'owl' }, { until: 5, ids: ['mouse', 'hedgehog'], icon: 'wings', talk: 'mouse' },
+  { until: 7, ids: ['sheep', 'bird'], icon: 'rainbow', talk: 'bird' }, { until: 9, ids: [], icon: 'gem', talk: 'dragon' }];
+const MAIN_NPCS = SPLITTERS;
 const ALBUM = ['owl', 'fox', 'frog', 'dragon', 'snail', 'squirrel', 'duck', 'bee', 'bear', 'mole', 'bunny', 'mouse', 'hedgehog', 'sheep', 'bird', 'puff'];
 const ITEM_VOICE = { chick: 'q_duck_item', nut: 'q_nut_found', lamp: 'q_lamp_item', berry: 'q_cake_item', shroom: 'q_cake_item', lamb: 'q_lamb_item', drop: 'q_drop_item' };
 // Nebenaufgaben. bushes = Nummern in QUEST_BUSHES; reward: helper/n, item, tool, cos, shop. Jede erledigte Aufgabe gibt zusätzlich 2 Glitzersterne.
@@ -247,7 +251,7 @@ Object.assign(World, {
       const q = QUESTS[id], st = this.qs(id);
       if (id === 'bunny' && !this.questReady(id) && Math.sin(this.time * 2) > 0.995) { const b = this.bushes[st.cur]; if (b && b.shake <= 0) b.shake = 0.4; }   // Busch zittert ein wenig
       if (q.type !== 'collect' || q.seq || this.blocked()) continue;
-      for (const it of st.items) if (it.shown && !it.got && dist(T.x, T.y, it.x, it.y) < 46) {
+      for (const it of st.items) if (it.shown && !it.got && dist(T.x, T.y, it.x, it.y) < 62) {
         it.got = true; st.n++; Save.store(); Sfx.play('star'); this.fx.burst(it.x, it.y - 20, 10, { g: 80 });
         Voice.say(st.n >= q.n ? 'q_ready_generic' : ITEM_VOICE[it.k || q.item] || 'q_nut_found', { pitch: q.item === 'chick' ? 1.8 : 1.15 });
       }
@@ -281,7 +285,7 @@ Object.assign(World, {
     if (st && st.npc === id) { style = 'gold'; icon = 'splitter'; }
     else if (q && this.questAvail(id) && qs && this.questReady(id)) { style = 'green'; icon = 'check'; }
     else if (q && this.questAvail(id) && !qs) { style = 'blue'; icon = this.questIcons(id)[0]; }
-    if (!style) { if (MINIGAMES[id]) this.drawBubble(c, x, y, NPCS[id].icon, Save.data.level[id], isHint, i, t); return; }
+    if (!style) { if (MINIGAMES[id]) { this.drawBubble(c, x, y, NPCS[id].icon, Save.data.level[id], isHint, i, t); const G = this.goalNow(); if (!mini && G && G.ids.includes(id) && !Save.data.crystals[id]) { circ(c, x, y + Math.sin(t * 3 + i) * 5, 38 + Math.sin(t * 4) * 2); c.strokeStyle = '#f0b429'; c.lineWidth = 5; c.stroke(); } } return; }
     const col = { gold: '#ffd54a', blue: '#5aa9ff', green: '#5fd38d' }[style], s = (isHint ? 1.15 + Math.sin(t * 8) * 0.08 : 1) * (style === 'gold' ? 1.08 + Math.sin(t * 4) * 0.05 : 1);
     c.save(); c.translate(x, y + Math.sin(t * 3 + i) * 5); c.scale(s, s);
     if (style === 'gold') { c.fillStyle = 'rgba(255,213,74,' + (0.3 + Math.sin(t * 5) * 0.15) + ')'; circ(c, 0, 0, 46); c.fill(); }
@@ -393,6 +397,25 @@ Object.assign(World, {
       }
     }
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  },
+  goalNow() { const s = Save.data.story; return CHAPTERS.find(ch => s < ch.until) || null; },
+  goalPill() { const h = this.hud(), G = this.goalNow(); if (!G) return null; const n = G.ids.length; return { x: h.hint.x + h.hint.r + 14, y: h.hint.y - 27, w: 66 + Math.max(n, 1) * 34 + 74, h: 54 }; },
+  goalTarget() {   // nächste fehlende Hauptaufgabe (für das Antippen der goldenen Leiste)
+    const st = this.storyStep(); if (st) return null;
+    const G = this.goalNow(); if (!G) return null;
+    const miss = G.ids.filter(id => !Save.data.crystals[id] && (id !== 'dragon' || this.dragonReady())).sort((a, b) => dist(NPCS[a].x, NPCS[a].y, this.T.x, this.T.y) - dist(NPCS[b].x, NPCS[b].y, this.T.x, this.T.y));
+    if (!miss.length) return null; const id = miss[0], s = id === 'dragon' ? this.dragonSpot() : this.npcSpot(NPCS[id]); return { x: s.x, y: s.y, npc: id };
+  },
+  drawGoal(c, t) {
+    const G = this.goalNow(), L = this.goalPill(); if (!G || !L) return;
+    const S = Save.data, got = G.ids.filter(id => S.crystals[id]).length, ready = got >= G.ids.length;
+    if (ready) { c.fillStyle = 'rgba(255,213,74,' + (0.35 + Math.sin(t * 5) * 0.2) + ')'; rr(c, L.x - 8, L.y - 8, L.w + 16, L.h + 16, 34); c.fill(); }
+    rr(c, L.x, L.y, L.w, L.h, 27); fs(c, 'rgba(255,250,232,0.95)', '#f0b429', 4);
+    drawThing(c, G.icon, L.x + 32, L.y + L.h / 2, G.icon === 'wings' ? 26 : 38);
+    G.ids.forEach((id, i) => { const x = L.x + 78 + i * 34, y = L.y + L.h / 2; if (S.crystals[id]) drawCrystal(c, x, y, 12, CRYSTAL_COL[id]); else { c.setLineDash([4, 4]); circ(c, x, y, 12); c.strokeStyle = '#f0b429'; c.lineWidth = 2.5; c.stroke(); c.setLineDash([]); } });
+    const ex = L.x + 66 + Math.max(G.ids.length, 1) * 34 + 30;
+    if (ready) { drawIcon(c, 'right', ex - 18, L.y + L.h / 2, 20, '#f0b429'); c.save(); circ(c, ex + 14, L.y + L.h / 2, 22); c.clip(); drawActor(c, NPCS[G.talk].art, ex + 14, L.y + L.h / 2 + 22, { size: 42, t: 1, noShadow: true }); c.restore(); }
+    else { c.font = '800 22px system-ui, sans-serif'; c.fillStyle = '#7a5a10'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(got + '/' + G.ids.length, ex, L.y + L.h / 2 + 1); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; }
   },
   progress() {
     const S = Save.data, qs = Object.keys(QUESTS).filter(id => !QUESTS[id].learn || S.learn), all = npcOrder();
