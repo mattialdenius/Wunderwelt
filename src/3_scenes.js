@@ -4,7 +4,7 @@
 
 const StartScene = {
   enter(o) { this.t = 0; this.hold = null; this.holdT = 0; this.flash = 0; this.panel = !!(o && o.panel); this.fromWorld = this.panel; this.armed = -1; },
-  btn() { return { x: VW / 2, y: VH * 0.5, r: Math.max(View.btn * 0.8, 92) }; },
+  btn() { return { x: VW / 2, y: VH * 0.6, r: Math.max(View.btn * 0.8, 86) }; },
   gear() { return { x: VW - 46, y: VH - 46, r: 28 }; },
   charBtn() { const r = Math.max(View.btn / 2, 52); return { x: 16 + r, y: 16 + r, r }; },
   tPos() { return { x: VW * 0.5 - 380 < 60 ? 70 : VW * 0.5 - 380, y: VH - 40 }; },
@@ -38,6 +38,10 @@ const StartScene = {
       c.font = '800 26px system-ui, sans-serif'; const w = c.measureText(pl.name).width + 36;
       rr(c, tp.x - w / 2, tp.y - 210, w, 44, 22); fs(c, 'rgba(255,255,255,0.85)', '#ff8fb1', 3);
       c.fillStyle = '#7a5cc9'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(pl.name, tp.x, tp.y - 187); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    }
+    if (LOGO.complete && LOGO.naturalWidth) {   // Logo oben in der Mitte, sanft schwebend
+      const b0 = this.btn(), lh = Math.min(b0.y - b0.r - 34, 200), lw = lh * LOGO.naturalWidth / LOGO.naturalHeight;
+      c.drawImage(LOGO, VW / 2 - lw / 2, 8 + Math.sin(this.t * 1.6) * 4, lw, lh);
     }
     const b = this.btn();
     c.fillStyle = 'rgba(255,255,255,0.45)'; circ(c, b.x, b.y, b.r + 22 + Math.sin(this.t * 4) * 6); c.fill();
